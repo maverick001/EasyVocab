@@ -99,3 +99,6 @@ Claude.md
 .env
 .env.*
 !.env.example
+
+# Reference screenshots used to design the Duolingo theme (not published)
+static/theme_reference/
