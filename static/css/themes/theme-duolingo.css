@@ -386,6 +386,13 @@ body.dark-mode {
     animation: duo-wave 4s ease-in-out infinite;
 }
 
+/* The welcome card already shows a big Duo, so the header owl is hidden while
+   it is visible. app.js shows and hides #welcomeMessage with an inline
+   `display`, and the card is shown before any script runs (no inline style). */
+:root body.vocab-page:has(#welcomeMessage:not([style*="display: none"])) .app-header::before {
+    display: none;
+}
+
 @keyframes duo-wave {
     0%, 100% { transform: rotate(0deg); }
     50%      { transform: rotate(-4deg); }
