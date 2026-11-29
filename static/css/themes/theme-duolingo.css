@@ -77,3 +77,360 @@ body.dark-mode {
     --shadow-card: 0 6px 0 #000000;
     --shadow-floating: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
 }
+
+/* =====================================================================
+ * Duolingo look: chunky 3D buttons, flat white cards with a thick bottom
+ * edge, rounded pills and the owl artwork. Colours are unchanged: every
+ * rule below only changes shape, weight, borders, shadows or images.
+ * The artwork lives in static/images/duolingo/.
+ *
+ * Selector note: `:root body .x` has the same weight as the dark-mode rules
+ * in style.css (`body.dark-mode .x`) and loads later, so one rule wins in
+ * both modes.
+ * ===================================================================== */
+
+:root {
+    --duo-edge: #E5E5E5;          /* card and field outline */
+    --duo-edge-deep: #CFCFCF;     /* the thick bottom edge of fields */
+    --duo-tint: color-mix(in srgb, var(--primary-blue) 8%, #FFFFFF);
+    --btn-edge: rgba(0, 0, 0, 0.28);
+    --duo-card-edge: var(--border-color);
+}
+
+body.dark-mode {
+    --duo-edge: #374151;
+    --duo-edge-deep: #0F172A;
+    --duo-tint: color-mix(in srgb, var(--primary-blue) 12%, #1F2937);
+    --btn-edge: rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- Type: rounded, heavy and friendly ---------- */
+
+:root body {
+    font-weight: 600;
+}
+
+:root body .app-title {
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    text-transform: lowercase;      /* the wordmark is lowercase */
+    text-shadow: none;
+}
+
+:root body .word-display {
+    font-weight: 800;
+    text-shadow: none;
+}
+
+:root body .section-title,
+:root body .control-label,
+:root body .action-label,
+:root body .modal-header h2,
+:root body .welcome-message h2 {
+    font-weight: 800;
+}
+
+/* ---------- Cards: white, outlined, thick bottom edge ---------- */
+
+:root body .app-header,
+:root body .control-panel,
+:root body .word-card,
+:root body .welcome-message,
+:root body .search-results-panel,
+:root body .modal-content,
+:root body .settings-card {
+    background: var(--bg-card);
+    border: 2px solid var(--duo-edge);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 6px 0 var(--duo-card-edge);
+    backdrop-filter: none;
+}
+
+:root body .word-card:hover {
+    box-shadow: 0 6px 0 var(--duo-card-edge);
+}
+
+/* ---------- Buttons: flat colour, solid darker edge, press to sink ---------- */
+
+:root body .btn {
+    border-radius: var(--radius-sm);
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-decoration: none;
+    box-shadow: 0 4px 0 var(--btn-edge);
+    transition: filter 0.15s ease, transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+:root body .btn::before {
+    display: none;                  /* no sweep highlight: Duolingo buttons are flat */
+}
+
+:root body .btn:hover {
+    transform: none;
+    filter: brightness(1.08);
+    box-shadow: 0 4px 0 var(--btn-edge);
+}
+
+:root body .btn:active {
+    transform: translateY(4px);
+    filter: brightness(0.98);
+    box-shadow: 0 0 0 var(--btn-edge);
+}
+
+/* One darker edge per colour family */
+:root body .btn-primary,
+:root body .btn-nav,
+:root body .btn-generate,
+:root body .btn-save   { --btn-edge: #2B2580; }
+:root body .btn-add-word { --btn-edge: #15803D; }
+:root body .btn-import   { --btn-edge: #2F6A96; }
+:root body .btn-quiz,
+:root body .btn-view-image,
+:root body .btn-image    { --btn-edge: #6D3FD1; }
+:root body .btn-cancel   { --btn-edge: #6B7280; }
+
+:root body .btn:disabled,
+:root body .btn-nav:disabled,
+:root body .btn-generate:disabled {
+    filter: none;
+    transform: none;
+    box-shadow: 0 4px 0 var(--duo-edge-deep);
+    cursor: not-allowed;
+}
+
+/* Small buttons keep a shorter edge so rows stay compact */
+:root body .btn-sm {
+    box-shadow: 0 3px 0 var(--btn-edge);
+}
+
+:root body .btn-sm:active {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 var(--btn-edge);
+}
+
+/* "CONTINUE"-style: the big Previous / Next buttons */
+:root body .btn-nav {
+    border-radius: var(--radius-md);
+    min-width: 160px;
+}
+
+:root body .btn-edit-word,
+:root body .btn-close,
+:root body .btn-delete-inline {
+    box-shadow: none;
+}
+
+:root body .btn-edit-word:active,
+:root body .btn-close:active {
+    transform: none;
+}
+
+:root body .theme-toggle {
+    box-shadow: 0 3px 0 var(--btn-edge);
+}
+
+/* Capitals on the main buttons, as in the reference; phones keep normal case */
+@media (min-width: 769px) {
+    :root body .btn:not(.btn-sm):not(.btn-edit-word):not(.btn-ipa-word):not(.btn-delete-inline) {
+        text-transform: uppercase;
+    }
+}
+
+/* ---------- Dropdowns and text fields: outlined with a thick bottom ---------- */
+
+:root body .category-select,
+:root body .sort-select,
+:root body .model-select,
+:root body .history-select,
+:root body .category-change-select,
+:root body .theme-select,
+:root body .search-input,
+:root body .ipa-input,
+:root body .file-input,
+:root body .form-input,
+:root body .form-textarea,
+:root body .content-textarea,
+:root body .word-input {
+    border: 2px solid var(--duo-edge);
+    border-bottom-width: 4px;
+    border-bottom-color: var(--duo-edge-deep);
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    box-shadow: none;
+}
+
+:root body .category-select:hover,
+:root body .sort-select:hover,
+:root body .model-select:hover,
+:root body .history-select:hover,
+:root body .category-change-select:hover,
+:root body .theme-select:hover {
+    border-color: var(--primary-light);
+    border-bottom-color: var(--primary-light);
+    background-color: var(--duo-tint);
+    box-shadow: none;
+}
+
+:root body .category-select:focus,
+:root body .sort-select:focus,
+:root body .model-select:focus,
+:root body .history-select:focus,
+:root body .category-change-select:focus,
+:root body .search-input:focus,
+:root body .ipa-input:focus,
+:root body .form-input:focus,
+:root body .form-textarea:focus,
+:root body .content-textarea:focus,
+:root body .word-input:focus {
+    outline: none;
+    border-color: var(--primary-blue);
+    border-bottom-color: var(--primary-blue);
+    background-color: var(--duo-tint);
+    box-shadow: none;
+}
+
+/* ---------- Answer-card style blocks ---------- */
+
+:root body .content-display,
+:root body .sentence-edit-item {
+    border: 2px solid var(--duo-edge);
+    border-bottom-width: 4px;
+    border-bottom-color: var(--duo-edge-deep);
+    border-radius: var(--radius-md);
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+/* Hovering an editable block looks like picking an answer card in the reference */
+:root body .content-display.editable-field:hover {
+    border-color: var(--primary-light);
+    border-bottom-color: var(--primary-light);
+    background: var(--duo-tint);
+    transform: none;
+}
+
+:root body .word-actions,
+:root body .add-sentence-area {
+    border: 2px solid var(--duo-edge);
+    border-radius: var(--radius-md);
+}
+
+:root body .search-result-item {
+    border: 2px solid var(--duo-edge);
+    border-bottom-width: 4px;
+    border-bottom-color: var(--duo-edge-deep);
+    border-radius: var(--radius-md);
+    box-shadow: none;
+}
+
+:root body .search-result-item:hover {
+    border-color: var(--primary-light);
+    border-bottom-color: var(--primary-light);
+    background: var(--duo-tint);
+    transform: none;
+}
+
+:root body .ipa-dropdown,
+:root body .debt-dropdown {
+    border: 2px solid var(--duo-edge);
+    border-radius: var(--radius-md);
+    box-shadow: 0 4px 0 var(--duo-edge-deep);
+}
+
+/* ---------- Pills and badges ---------- */
+
+:root body .status-badge,
+:root body .review-counter-badge {
+    font-weight: 800;
+    border-radius: 999px;
+    box-shadow: 0 3px 0 var(--btn-edge);
+}
+
+:root body .daily-badge:hover,
+:root body .debt-badge:hover,
+:root body .review-counter-badge:hover {
+    transform: none;
+    filter: brightness(1.08);
+    box-shadow: 0 3px 0 var(--btn-edge);
+}
+
+:root body .word-category-tag,
+:root body .search-result-category {
+    border-radius: 999px;
+    font-weight: 700;
+    padding: 3px 12px;
+}
+
+/* ---------- Messages ---------- */
+
+:root body .toast {
+    border-radius: var(--radius-md);
+    font-weight: 800;
+    box-shadow: 0 4px 0 var(--btn-edge);
+}
+
+/* ---------- Owl artwork (vocab page only) ---------- */
+
+/* Duo waves from the left of the header. The artwork is drawn outside the
+   layout, so no box moves. The right side stays empty: the theme dropdown
+   sits there. */
+:root body.vocab-page .app-header::before {
+    content: '';
+    position: absolute;
+    left: 28px;
+    bottom: 8px;
+    width: 74px;
+    height: 86px;
+    background: url('../../images/duolingo/duo-owl.png') center bottom / contain no-repeat;
+    pointer-events: none;
+    transform-origin: 50% 100%;
+    animation: duo-wave 4s ease-in-out infinite;
+}
+
+@keyframes duo-wave {
+    0%, 100% { transform: rotate(0deg); }
+    50%      { transform: rotate(-4deg); }
+}
+
+/* Duo replaces the book emoji on the welcome card; the click handler stays on it */
+:root body.vocab-page .welcome-icon {
+    font-size: 0;
+    width: 128px;
+    height: 148px;
+    margin-left: auto;
+    margin-right: auto;
+    background: url('../../images/duolingo/duo-owl.png') center / contain no-repeat;
+}
+
+/* The town sits at the foot of the page on a strip of grass */
+:root body.vocab-page::after {
+    content: '';
+    display: block;
+    flex-shrink: 0;
+    height: 120px;
+    background:
+        linear-gradient(#7CC92C, #6BB71C) left bottom / 100% 12px no-repeat,
+        url('../../images/duolingo/duo-town.png') center bottom / auto 120px no-repeat;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root body.vocab-page .app-header::before {
+        animation: none;
+    }
+}
+
+/* Phones: no room for the header artwork, and a smaller town */
+@media (max-width: 768px) {
+    :root body.vocab-page .app-header::before {
+        display: none;
+    }
+
+    :root body.vocab-page::after {
+        height: 80px;
+        background-size: 100% 8px, auto 80px;
+    }
+
+    :root body .btn-nav {
+        min-width: 0;
+    }
+}
