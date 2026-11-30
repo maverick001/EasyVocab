@@ -166,7 +166,7 @@ const Elements = {
 // Initialization
 // ============================================
 document.addEventListener('DOMContentLoaded', function () {
-    console.log('🚀 BKDict Application Initializing...');
+    console.log('🚀 Easy Vocab Application Initializing...');
 
     // Cache DOM elements
     cacheDOMElements();
@@ -3363,7 +3363,7 @@ function escapeHTML(text) {
 // ============================================
 console.log(`
 ╔════════════════════════════════════════╗
-║     BKDict Vocabulary Learning App     ║
+║   Easy Vocab Vocabulary Learning App   ║
 ║         Frontend Initialized           ║
 ╚════════════════════════════════════════╝
 `);

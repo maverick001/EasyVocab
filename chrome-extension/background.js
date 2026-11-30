@@ -18,7 +18,7 @@ chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id: MENU_ID,
-      title: 'Add to BKDict',
+      title: 'Add to Easy Vocab',
       contexts: ['selection'],
     });
   });
@@ -31,7 +31,7 @@ chrome.contextMenus.onClicked.addListener(async (info) => {
   if (!word) return;
 
   if (!(await isAppUp())) {
-    notify('BKDict is not running', 'Start the local app (python app.py) and try again.');
+    notify('Easy Vocab is not running', 'Start the local app (python app.py) and try again.');
     return;
   }
 

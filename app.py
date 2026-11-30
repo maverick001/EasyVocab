@@ -3906,11 +3906,11 @@ if __name__ == "__main__":
     ensure_daily_score_column()
 
 
-    print(f"[START] BKDict application starting on {platform.system()}...")
+    print(f"[START] Easy Vocab application starting on {platform.system()}...")
 
     # Run Flask development server
     print("\n" + "=" * 50)
-    print("  BKDict Vocabulary Web Application")
+    print("  Easy Vocab Vocabulary Web Application")
     print("=" * 50)
     print(f"  [URL] Server running on: http://localhost:5001")
     print(f"  [DB] Database: {app.config['DB_NAME']}")
