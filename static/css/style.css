@@ -415,6 +415,22 @@ button {
     width: 100%;
 }
 
+/* Welcome page (body.welcome, set by app.js): only Add New Word and Quiz Me,
+   centred together. The import panel's inline display needs !important. */
+.vocab-page.welcome .btn-import,
+.vocab-page.welcome .btn-settings {
+    display: none;
+}
+
+.vocab-page.welcome .import-panel {
+    display: none !important;
+}
+
+.vocab-page.welcome .action-controls {
+    justify-content: center;
+    gap: var(--spacing-md);
+}
+
 .control-group {
     display: flex;
     align-items: center;
@@ -1381,6 +1397,16 @@ button {
     color: var(--text-secondary);
     margin-bottom: var(--spacing-sm);
     line-height: 1.7;
+}
+
+/* "Your Vocabulary Learning Companion": the h2's font and colour. Themes that
+   give the h2 another font (Ghibli-style) or colour (Coral Neo) repeat it for
+   the tagline; Cyberpunk keeps its own monospace font. */
+.welcome-message .welcome-tagline {
+    font-size: 1rem;
+    color: var(--primary-dark);
+    margin-top: calc(-0.5rem - 10px);
+    margin-bottom: 1.5rem;
 }
 
 .welcome-hint {
@@ -3139,6 +3165,25 @@ body.dark-mode .quiz-word {
         width: 100%;
         margin: 0;
         justify-content: center;
+    }
+
+    /* Welcome page: Add New Word and Quiz Me share one row (the older phone
+       rule stacks the action buttons full-width). Each starts at its text
+       width and they split the rest; with the tighter gap and side padding
+       this keeps "Add New Word" on one line at 360px (Galaxy S23). */
+    .vocab-page.welcome .action-controls {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        gap: var(--spacing-xs);
+    }
+
+    .vocab-page.welcome .action-controls .btn {
+        flex: 1 1 auto;
+        width: auto;
+        justify-content: center;
+        padding-left: var(--spacing-xs);
+        padding-right: var(--spacing-xs);
+        white-space: nowrap;
     }
 }
 

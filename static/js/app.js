@@ -594,13 +594,16 @@ function loadFirstCategory() {
 }
 
 /**
- * Show or hide the header controls (theme switcher & dark mode toggle).
- * Hidden on the welcome page, visible when viewing words.
+ * Switch between the welcome page and the word view. On the welcome page the
+ * header controls (theme switcher & dark mode toggle) are hidden, and the
+ * body gets the "welcome" class, which hides Import XML and Settings in the
+ * control panel (style.css). Visible / removed when viewing words.
  */
 function setHeaderControlsVisible(visible) {
     if (Elements.headerControls) {
         Elements.headerControls.style.display = visible ? '' : 'none';
     }
+    document.body.classList.toggle('welcome', !visible);
 }
 
 /**
@@ -2127,8 +2130,9 @@ function closeAddWordModal() {
 }
 
 /**
- * Navigate to an existing word when duplicate detected
- * Called when user clicks "Go to Word" button in duplicate error
+ * Close the Add Word modal and open a word by id, in its own category.
+ * Called by the "Go to Word" button in the duplicate error, and after a word
+ * is added from the welcome page
  * @param {string} category - The category of the existing word
  * @param {number} wordId - The ID of the existing word
  */
@@ -2448,8 +2452,11 @@ async function submitNewWord() {
             setTimeout(() => {
                 closeAddWordModal();
 
+                // Added from the welcome page: leave it and open the new word.
                 // If the word was added to current category, reload it
-                if (AppState.currentCategory === category) {
+                if (!AppState.currentCategory && data.word_id) {
+                    navigateToExistingWord(category, data.word_id);
+                } else if (AppState.currentCategory === category) {
                     loadWord(category, 0);  // Load first word (the newly added one if sorted by recent edits)
                 }
             }, imageFailed ? 4000 : 1500);
