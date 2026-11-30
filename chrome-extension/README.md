@@ -1,7 +1,7 @@
-# Add to BKDict (Chrome and Edge extension)
+# Add to Easy Vocab (Chrome and Edge extension)
 
-Highlight a word on any web page, right-click, choose **Add to BKDict**. The word
-goes into the Search box of your local EasyVocab app and the search runs.
+Highlight a word on any web page, right-click, choose **Add to Easy Vocab**. The
+word goes into the Search box of your local Easy Vocab app and the search runs.
 
 Windows 11 with Chrome or Edge (both Chromium, so one folder serves both); it talks
 to `http://127.0.0.1:5001` (or `localhost:5001`).

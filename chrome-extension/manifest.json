@@ -1,15 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "Add to BKDict",
+  "name": "Add to Easy Vocab",
   "version": "1.0.0",
-  "description": "Highlight a word on any page, right-click, and search it in your local EasyVocab (BKDict) app.",
+  "description": "Highlight a word on any page, right-click, and search it in your local Easy Vocab app.",
   "permissions": ["contextMenus", "storage", "notifications", "scripting"],
   "host_permissions": [
     "http://127.0.0.1:5001/*",
     "http://localhost:5001/*"
   ],
   "action": {
-    "default_title": "Add to BKDict"
+    "default_title": "Add to Easy Vocab"
   },
   "background": {
     "service_worker": "background.js"
