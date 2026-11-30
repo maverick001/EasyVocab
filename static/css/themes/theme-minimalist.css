@@ -235,6 +235,7 @@ body.dark-mode .container::after {
 .word-display,
 .section-title,
 .welcome-message h2,
+.welcome-message .welcome-tagline,
 .modal-header h2,
 .search-results-header h3,
 .btn,
