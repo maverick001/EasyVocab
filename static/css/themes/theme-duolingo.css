@@ -82,7 +82,7 @@ body.dark-mode {
  * Duolingo look: chunky 3D buttons, flat white cards with a thick bottom
  * edge, rounded pills and the owl artwork. Colours are unchanged: every
  * rule below only changes shape, weight, borders, shadows or images.
- * The artwork lives in static/images/duolingo/.
+ * The artwork lives in static/images/dlguo/.
  *
  * Selector note: `:root body .x` has the same weight as the dark-mode rules
  * in style.css (`body.dark-mode .x`) and loads later, so one rule wins in
@@ -380,7 +380,7 @@ body.dark-mode {
     bottom: 8px;
     width: 74px;
     height: 86px;
-    background: url('../../images/duolingo/duo-owl.png') center bottom / contain no-repeat;
+    background: url('../../images/dlguo/duo-owl.png') center bottom / contain no-repeat;
     pointer-events: none;
     transform-origin: 50% 100%;
     animation: duo-wave 4s ease-in-out infinite;
@@ -405,7 +405,7 @@ body.dark-mode {
     height: 148px;
     margin-left: auto;
     margin-right: auto;
-    background: url('../../images/duolingo/duo-owl.png') center / contain no-repeat;
+    background: url('../../images/dlguo/duo-owl.png') center / contain no-repeat;
 }
 
 /* The town sits at the foot of the page on a strip of grass */
@@ -416,7 +416,7 @@ body.dark-mode {
     height: 120px;
     background:
         linear-gradient(#7CC92C, #6BB71C) left bottom / 100% 12px no-repeat,
-        url('../../images/duolingo/duo-town.png') center bottom / auto 120px no-repeat;
+        url('../../images/dlguo/duo-town.png') center bottom / auto 120px no-repeat;
     pointer-events: none;
 }
 
