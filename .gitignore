@@ -91,6 +91,9 @@ GEMINI.md
 # Saved Images
 static/images/word_images
 
+# Old README screenshots kept locally (not published)
+static/images/archive/
+
 .claude/
 Claude.md
 
