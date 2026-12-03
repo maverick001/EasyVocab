@@ -1727,8 +1727,9 @@ def add_word():
 
 
 # Opening/closing pairs that switch search to exact mode. Curly quotes are
-# included because phone and Chinese keyboards type them instead of "".
-EXACT_SEARCH_QUOTES = {'"': '"', "“": "”"}
+# included because phone and Chinese keyboards type them instead of straight
+# ones. Both ends must match, so an apostrophe in 'tis or don't is left alone.
+EXACT_SEARCH_QUOTES = {'"': '"', "“": "”", "'": "'", "‘": "’"}
 
 
 def parse_search_query(raw):

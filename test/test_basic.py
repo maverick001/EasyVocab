@@ -1130,6 +1130,33 @@ class TestExactSearchQuery:
         from app import parse_search_query
         assert parse_search_query('“techno”') == ('techno', True)
 
+    def test_single_quotes_turn_on_exact(self):
+        """'Plasma Tech' is exact too, and the Add button gets no quotes"""
+        from app import parse_search_query
+        assert parse_search_query("'Plasma Tech'") == ('Plasma Tech', True)
+
+    def test_curly_single_quotes_turn_on_exact(self):
+        """Phone keyboards type ‘word’"""
+        from app import parse_search_query
+        assert parse_search_query('‘techno’') == ('techno', True)
+
+    def test_apostrophes_are_not_quotes(self):
+        """Words with an apostrophe at one end or inside stay literal"""
+        from app import parse_search_query
+        assert parse_search_query("don't") == ("don't", False)
+        assert parse_search_query("'tis") == ("'tis", False)
+        assert parse_search_query("goin'") == ("goin'", False)
+
+    def test_inner_apostrophe_survives_single_quotes(self):
+        """'don't' keeps the apostrophe inside the word"""
+        from app import parse_search_query
+        assert parse_search_query("'don't'") == ("don't", True)
+
+    def test_mismatched_single_quotes_are_not_exact(self):
+        """A straight opener needs a straight closer"""
+        from app import parse_search_query
+        assert parse_search_query("'techno’") == ("'techno’", False)
+
     def test_surrounding_whitespace_is_ignored(self):
         """Spaces outside or just inside the quotes do not count"""
         from app import parse_search_query
