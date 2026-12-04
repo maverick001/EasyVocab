@@ -2,6 +2,8 @@
 
 
 ## [Unreleased]
+### Changed
+- **Yellow Bars In Review History**: on the Settings page, days below the daily target are now pure yellow (`#FFFF00`) instead of blue, in every GUI theme and in dark mode. The target line is darker and thicker so it still stands out over the bars (pink in Cyberpunk). Days that reached the target stay green.
 ### Fixed
 - **Move The Cursor In The Search Box On Phones**: tapping the search box selects the whole word only on the tap that opens it; tapping again places the cursor where you tap, so you can edit part of the word. Desktop clicks still select the whole word.
 

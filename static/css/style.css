@@ -3491,7 +3491,7 @@ body.dark-mode .quiz-word {
 }
 
 .settings-page .chart-bar {
-    fill: var(--primary-blue);
+    fill: #ffff00;
 }
 
 .settings-page .chart-bar.met {
@@ -3499,9 +3499,9 @@ body.dark-mode .quiz-word {
 }
 
 .settings-page .chart-target {
-    stroke: #e0803a;
-    stroke-width: 1.5;
-    stroke-dasharray: 5 4;
+    stroke: #b23a00;
+    stroke-width: 2.5;
+    stroke-dasharray: 6 4;
 }
 
 @media (max-width: 768px) {

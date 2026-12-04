@@ -948,15 +948,17 @@ body.settings-page .range-btn.active {
 }
 
 body.settings-page .chart-bar {
-    fill: var(--neon-cyan);
+    fill: #ffff00;
 }
 
 body.settings-page .chart-bar.met {
     fill: var(--neon-green);
 }
 
+/* Pink, not the neon yellow, so the line stays visible over the yellow bars */
 body.settings-page .chart-target {
-    stroke: var(--neon-yellow);
+    stroke: var(--neon-pink);
+    stroke-width: 2.5;
 }
 
 body.settings-page .chart-label {
