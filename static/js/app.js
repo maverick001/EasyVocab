@@ -493,7 +493,15 @@ function setupEventListeners() {
     Elements.searchBtn.addEventListener('click', performSearch);
     Elements.clearSearchBtn.addEventListener('click', clearSearch);
     Elements.closeSearchResultsBtn.addEventListener('click', closeSearchResults);
+    // Click selects the whole word. On touch screens that only happens on the tap that
+    // focuses the box; later taps must be left alone so the cursor can be placed.
+    let searchWasFocusedBeforeTap = false;
+    Elements.searchInput.addEventListener('pointerdown', function() {
+        searchWasFocusedBeforeTap = document.activeElement === this;
+    });
     Elements.searchInput.addEventListener('click', function() {
+        const isTouch = window.matchMedia('(pointer: coarse)').matches;
+        if (isTouch && searchWasFocusedBeforeTap) return;
         if (this.value.length > 0) {
             this.select();
             this.setSelectionRange(0, 9999); // Ensures it works on mobile devices

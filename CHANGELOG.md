@@ -2,6 +2,8 @@
 
 
 ## [Unreleased]
+### Fixed
+- **Move The Cursor In The Search Box On Phones**: tapping the search box selects the whole word only on the tap that opens it; tapping again places the cursor where you tap, so you can edit part of the word. Desktop clicks still select the whole word.
 
 
 ## [5.1] - 2026-12-03
