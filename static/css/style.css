@@ -1045,6 +1045,20 @@ button {
     /* Handle very long words */
 }
 
+/* IPA shown to the right of the word (below it on phones, see the
+   .vocab-page block at the end). Empty means no IPA, so it takes no room. */
+.word-ipa {
+    font-size: 1.5rem;
+    font-weight: 400;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    margin-left: 0.9em; /* about three typed spaces, on top of the flex gap */
+}
+
+.word-ipa:empty {
+    display: none;
+}
+
 /* Word Editing */
 .btn-edit-word {
     background: transparent;
@@ -3170,6 +3184,16 @@ body.dark-mode .quiz-word {
 
     .vocab-page .btn-delete-inline {
         margin-top: 0;
+    }
+
+    /* IPA: its own centred row below the word, above the edit buttons
+       (the word is already full width, so the buttons wrap under it) */
+    .vocab-page .word-ipa {
+        width: 100%;
+        text-align: center;
+        font-size: 0.8rem;
+        margin-left: 0;
+        white-space: normal;
     }
 
     /* Translation / example generate row: every control the same width */
