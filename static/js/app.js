@@ -344,6 +344,7 @@ function cacheDOMElements() {
     Elements.ipaWordBtn = document.getElementById('ipaWordBtn');
     Elements.ipaEditDropdown = document.getElementById('ipaEditDropdown');
     Elements.ipaInput = document.getElementById('ipaInput');
+    Elements.wordIpaDisplay = document.getElementById('wordIpaDisplay');
 
     Elements.searchResults = document.getElementById('searchResults');
     Elements.searchResultsCount = document.getElementById('searchResultsCount');
@@ -1489,6 +1490,7 @@ function displayWord(wordData) {
         Elements.ipaWordBtn.title = "Add IPA";
         Elements.ipaInput.value = '';
     }
+    showWordIpa(wordData.ipa);
 
     // Display review count
     const reviewCount = wordData.review_count || 0;
@@ -1875,6 +1877,14 @@ function toggleIpaDropdown() {
 }
 
 /**
+ * Show the word's IPA as saved, next to the word. Empty text hides it
+ * (`.word-ipa:empty` is display: none).
+ */
+function showWordIpa(ipa) {
+    Elements.wordIpaDisplay.textContent = (ipa || '').trim();
+}
+
+/**
  * Save IPA changes
  */
 async function saveIpa() {
@@ -1892,7 +1902,8 @@ async function saveIpa() {
         
         // Update local state
         AppState.currentWord.ipa = newIpa;
-        
+        showWordIpa(newIpa);
+
         // Update styling
         if (newIpa) {
             Elements.ipaWordBtn.classList.add('btn-ipa-has-content');
