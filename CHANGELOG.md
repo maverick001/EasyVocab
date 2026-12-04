@@ -2,41 +2,110 @@
 
 
 ## [Unreleased]
+
+
+## [5.1] - 2026-12-03
+*Phone search box and single-quote search*
+### Changed
+- **Green Search Box On Phones**: on screens 768px wide or less the search field is green (`#27F568`) with dark text, in every GUI theme and in dark mode. Desktop widths are unchanged.
+### Added
+- **Single Quotes In Exact Search**: `'techno'` and `‘techno’` now work like double quotes, so Add on an empty result no longer puts the quotes into the new word. Quotes only count as a matching pair at both ends, so `don't` and `'tis` are searched as typed.
+
+
+## [5.0] - 2026-11-30
+*Themes refresh and the Easy Vocab name*
 ### Changed
 - **App Name**: the browser tab titles (vocab, quiz and settings pages), the Chrome extension ("Add to Easy Vocab") and the console and startup banners now say "Easy Vocab" instead of "BKDict". Internal names (localStorage keys, the `bkdict_db` database, backup files) are unchanged.
 - **Welcome Page**: the control panel shows only Add New Word and Quiz Me on the welcome page, centred together (side by side on phones); Import XML and Settings come back once a word list is open. A word added from the welcome page now opens straight away. The "Your Vocabulary Learning Companion" tagline takes the heading's font and colour in each theme (Cyberpunk keeps its monospace font).
 - **Duolingo Theme Upgrade**: the Duolingo-like theme now follows the Duolingo app: flat buttons with a solid darker bottom edge that sink when pressed, white outlined cards with a thick bottom edge, outlined dropdowns and fields, pill badges and heavier rounded type, with a lowercase title. Colours and page layout are unchanged. The vocab page also gets artwork in `static/images/dlguo/`: Duo on the welcome card (and waving in the header on the word view), and the town on a strip of grass at the foot of the page (the header artwork is hidden on phones).
 - **Coral Neo Theme**: the Glassmorphism theme is now "Coral Neo", a neumorphic look after a navy and coral UI kit: a light grey surface with large raised cards and inset wells, navy buttons, dropdowns and badges, and a coral-red gradient for the main actions. Dark mode keeps the same look on a slightly dimmer surface. The theme key and file keep the name `glassmorphism`, so saved selections carry over.
+
+
+## [4.1] - 2026-11-25
+*Gemini-written quiz options and word-debt credit*
+### Changed
+- **Word Debt Can Go Negative**: debt is no longer floored at 0, so a surplus banks as credit (a negative number such as `-2`) and later missed days draw it down. The live count on the page follows the same rule as the server total.
+### Added
+- **Gemini-Written Quiz Options**: the wrong choices in multiple-choice mode are written by Gemini (`GEMINI_QUIZ_MODEL`, default `gemini-3.5-flash-lite`, about 1 to 5 s) as other members of the right answer's group, in its format: for `蓝色的` they write `黄色的`, `红色的`, `绿色的`; a word with no natural group gets words from the same topic. The group is taken from the answer's first (main) meaning, and the word's category in your list is sent as a topic hint. A word with `adj.` gets `adj.` options and a word with no prefix gets options with none, so the format never gives the answer away. Options that are a shade or near-synonym of the answer, or repeat one of its meanings of three or more characters (`浅蓝色的` next to `蓝色的`), are dropped, so a question can show fewer choices than the setting. The next question is fetched while you answer the current one, so the wait is mostly hidden. There is no database fallback: if Gemini fails, times out (8 s) or gives nothing usable, it is tried once more, and then the question shows "Couldn't generate the answer options. Please try again." Multiple-choice mode therefore needs `GOOGLE_API_KEY`; flashcard mode does not.
+### Removed
+- **Unused API Routes**: `GET /api/category/<category>/count`, `POST /api/upload` (the Import button uses `/api/upload-local`) and the path form `GET /api/words/<category>` (the page uses `/api/words-query?category=…`, which stays). Nothing in the app called them.
+
+
+## [4.0] - 2026-11-23
+*Settings page and Chrome extension*
+### Changed
+- **Word Debt Badge**: now matches the Word Today badge in size and style in every theme: yellow while there is debt (or the daily target is unmet), green when debt is 0 or below (or the target is met), with the number in red while yellow. The gap after each label is also wider.
+- **Purple Quiz Me and Add Image**: both buttons are purple in every theme (Cyberpunk gets a new neon purple, Ghibli uses its lavender), and the Add Image button in the image window matches them.
+- **CI On Pull Requests**: the Ubuntu and Windows test jobs also run on every pull request into `development`. Only a push to `development` can merge into `main`.
+### Fixed
+- **Settings Link Returns To Your Word**: the "← Vocabulary" link on the Settings page reopens the word you left (remembered per tab) instead of the Welcome message. A fresh visit still opens on Welcome.
+- **Settings Timezone On Windows**: `tzdata` is now in `requirements.txt`, so the Settings timezone works on Windows, where the Windows CI job had been failing.
+### Added
+- **Settings Page**: a new `/settings` page, reached from a Settings button on the vocab and quiz pages, for the daily target, turning word debt on or off, the debt start date, the timezone and the quiz session length. Values live in an `app_settings` table that is created on startup or on first save; a missing table, row or bad value falls back to the previous defaults.
+- **Welcome Page Shortcuts**: pressing Enter on the welcome page does the same as clicking "Enter" (ignored while typing, on a focused button, with a window open, or on key repeat), and clicking the app title on the vocab page returns to the welcome page.
+- **Chrome Extension**: the `chrome-extension/` folder (Manifest V3, loads in Chrome and Edge) adds a right-click "Add to BKDict" menu (renamed "Add to Easy Vocab" in 5.0): highlight a word anywhere and the local app's Search box is filled and searched. It reuses an open vocab tab or opens `http://127.0.0.1:5001/`, shows a notification if the app is not running, and keeps the word for 5 minutes if you are not logged in. It uses the app icon and shows a coloured toolbar icon. Install steps are in `chrome-extension/README.md`.
+
+
+## [3.1] - 2026-11-22
+*Small follow-ups*
+### Changed
+- **Comma In Translations**: generated translations are joined with the Chinese comma instead of a semicolon, matching the Gemini prompt, in both the edit-translation and Add New Word flows.
+### Fixed
+- **Squeezed Category Pill**: resizing the window while editing a word no longer shrinks the category pill to a vertical sliver; it keeps its last good alignment and re-aligns when editing ends.
+
+
+## [3.0] - 2026-11-17
+*Visual overhaul: Ghibli-style and Cyberpunk themes*
+### Changed
+- **Ghibli-Style Theme**: the Minimalist theme is now a hand-drawn cartoon countryside (sky, clouds, hills, a red gate, cream cards with ink outlines). The quiz page always uses this look, and dark mode is now one setting shared by both pages (`bkdict-theme`). The theme key and file keep the name `minimalist`, so saved selections carry over.
+- **Cyberpunk Theme Upgrade**: neon HUD look on the vocab page (navy background, cut-corner panels, outlined neon buttons, Orbitron/Rajdhani fonts, dark dropdowns and windows). The Add New Word window title is now readable in Cyberpunk and Glassmorphism, and the review counter matches the IPA button beside it.
+### Fixed
+- **Category Move Counts As A Review**: moving a word to another category now bumps its review count and last-reviewed date (once per word per day, like other edits), so the history date and the counter no longer disagree.
+
+
+## [2.2] - 2026-11-15
+*Images in MySQL and a hardening pass*
+### Changed
 - **Static File Caching**: CSS, JS, theme and favicon URLs now carry a `?v=<content hash>` and are cached for a year by the browser and Vercel's CDN, so repeat page loads no longer fetch them through the Python function. Editing a file changes its hash, so changes still appear at once.
 - **Sentry Sampling**: `SENTRY_TRACES_SAMPLE_RATE` now defaults to `0.5` (was `1.0`), halving the requests that wait on a Sentry upload.
 - **Full Backups**: `scripts/backup_db.py` now also saves `categories`, `daily_word_reviews` and every stored word image (as files next to the JSON).
-- **Faster Translation**: Gemini calls now use low reasoning effort (`GEMINI_REASONING_EFFORT`, default `low`), cutting a translation from roughly 10-50 seconds to about 2 seconds with the same quality. If a model rejects the setting the call is retried without it. Set the variable empty to restore each model's default.
-- **Ghibli-Style Theme**: the Minimalist theme is now a hand-drawn cartoon countryside (sky, clouds, hills, a red gate, cream cards with ink outlines). The quiz page always uses this look, and dark mode is now one setting shared by both pages (`bkdict-theme`). The theme key and file keep the name `minimalist`, so saved selections carry over.
-- **Cyberpunk Theme Upgrade**: neon HUD look on the vocab page (navy background, cut-corner panels, outlined neon buttons, Orbitron/Rajdhani fonts, dark dropdowns and windows). The Add New Word window title is now readable in Cyberpunk and Glassmorphism, and the review counter matches the IPA button beside it.
-- **Word Debt Badge**: now matches the Word Today badge in size and style in every theme: yellow while there is debt (or the daily target is unmet), green when debt is 0 or below (or the target is met), with the number in red while yellow. The gap after each label is also wider.
-- **Word Debt Can Go Negative**: debt is no longer floored at 0, so a surplus banks as credit (a negative number such as `-2`) and later missed days draw it down. The live count on the page follows the same rule as the server total.
-- **Purple Quiz Me and Add Image**: both buttons are purple in every theme (Cyberpunk gets a new neon purple, Ghibli uses its lavender), and the Add Image button in the image window matches them.
-- **Comma In Translations**: generated translations are joined with the Chinese comma instead of a semicolon, matching the Gemini prompt, in both the edit-translation and Add New Word flows.
-
+- **Word Images In MySQL**: word images are stored in a `word_images` table and served by `GET /api/word-image/<filename>` behind the login, instead of the gitignored `static/images/word_images/` folder, which Vercel could not write to or serve. Images now show on the deployed site and never enter git. Uploading writes the bytes in the same transaction as the word update.
+- **Example-Sentence Models**: the example-sentence prompt depends on the Gemini model (`utils/sample_prompts.py`). `gemini-4-hydrogen` (now the default) writes a sentence that explains a noun or noun phrase and a plain daily-life sentence for any other word, at about B1-B2 level; `gemini-3.5-flash-lite` and any other name write a plain IELTS band 6-7 sentence. Both model dropdowns offer only those two.
 ### Security
 - **Session Key Check**: on Vercel the app refuses to start if `SECRET_KEY` is missing or a public placeholder, instead of signing sessions with a value from the repo.
-
 ### Fixed
 - **Latest-Edits Order**: reviewing a word no longer stamps its edit time 10 hours ahead, so a word reviewed hours ago no longer sorts above one edited just now. Words reviewed before this fix keep their old stamp until next edited or reviewed.
 - **Leftover Images**: deleting a word, deleting a category or merging two entries now removes stored image bytes that no word uses any more.
 - **Text Shown As Text**: quiz example sentences and the "word already exists" message are no longer inserted as HTML; a category name containing `'` no longer breaks the Go to Word button.
 - **Arrow-Key Navigation**: holding an arrow key can no longer end on the wrong word when responses arrive out of order.
 - **Silent API Errors**: routes that answer with a JSON 500 now write the traceback to the server log and report it to Sentry.
-- **Category Move Counts As A Review**: moving a word to another category now bumps its review count and last-reviewed date (once per word per day, like other edits), so the history date and the counter no longer disagree.
-
 ### Added
-- **Gemini-Written Quiz Options**: the wrong choices in multiple-choice mode are written by Gemini (`GEMINI_QUIZ_MODEL`, default `gemini-3.5-flash-lite`, about 1 to 5 s) as other members of the right answer's group, in its format: for `蓝色的` they write `黄色的`, `红色的`, `绿色的`; a word with no natural group gets words from the same topic. The group is taken from the answer's first (main) meaning, and the word's category in your list is sent as a topic hint. A word with `adj.` gets `adj.` options and a word with no prefix gets options with none, so the format never gives the answer away. Options that are a shade or near-synonym of the answer, or repeat one of its meanings of three or more characters (`浅蓝色的` next to `蓝色的`), are dropped, so a question can show fewer choices than the setting. The next question is fetched while you answer the current one, so the wait is mostly hidden. There is no database fallback: if Gemini fails, times out (8 s) or gives nothing usable, it is tried once more, and then the question shows "Couldn't generate the answer options. Please try again." Multiple-choice mode therefore needs `GOOGLE_API_KEY`; flashcard mode does not.
-- **Optional Monitoring**: Sentry (errors, request timing) and Langfuse (Gemini call traces) turn on only when their keys are set in `.env` or on Vercel. Both are forced off under `SKIP_DB=true`, and a missing package or unreachable service never breaks a request.
-- **Settings Page**: a new `/settings` page, reached from a Settings button on the vocab and quiz pages, for the daily target, turning word debt on or off, the debt start date, the timezone and the quiz session length. Values live in an `app_settings` table that is created on startup or on first save; a missing table, row or bad value falls back to the previous defaults.
-- **Welcome Page Shortcuts**: pressing Enter on the welcome page does the same as clicking "Enter" (ignored while typing, on a focused button, with a window open, or on key repeat), and clicking the app title on the vocab page returns to the welcome page.
+- **Swipe To Change Word**: on the vocab page a touch or pen swipe left or right on the word card goes to the next or previous word, like the Previous/Next buttons (an open translation edit is saved first). A swipe needs 60px of travel and must be mostly horizontal, so scrolling, pinch-zoom, mouse drags and text selection are unaffected.
 
+
+## [2.1] - 2026-11-09
+*Search upgrades*
+### Changed
+- **Search Label**: each letter of "Search:" has its own colour (brighter in dark mode) and is extra bold, and the words Category, Sort and Search in the filter row are 10% larger.
+- **Add From Search**: clicking Add on a search with no results auto-translates only English queries; a Chinese query goes into the Translation box and the English word is generated from it. Any other query just opens the Add New Word window with the word filled in.
+### Fixed
+- **Category Pills After Go To Word**: after Go to Word on the "word already exists" warning, the card now shows the existing word's own category pills and position, so Move no longer fails with "Word is already in this category" and Next/Previous land correctly.
+- **Review Badge Updates At Once**: saving a changed translation or sentence updates and pulses the review badge straight away instead of after a refresh, and an unchanged re-save leaves it alone. Clicking the badge reports whether the daily counter moved and writes one history entry per day.
+### Added
+- **Exact Search**: a search wrapped in double quotes (`"techno"` or `“techno”`) matches that exact term: case-sensitive and whole word only, in the word or its translation. Only Latin letters and digits join a word, so `"techno"` finds *techno-pop* and *techno's* but not *technology* or *Techno*, and Chinese characters count as breaks. The results header shows "(exact match)", and Add on an empty result fills in the term without its quotes. A lone quote or mismatched pair is searched as typed. Unquoted search is unchanged.
+
+
+## [2.0] - 2026-11-01
+*Locked-down API, monitoring and a faster translation*
+### Changed
+- **Faster Translation**: Gemini calls now use low reasoning effort (`GEMINI_REASONING_EFFORT`, default `low`), cutting a translation from roughly 10-50 seconds to about 2 seconds with the same quality. If a model rejects the setting the call is retried without it. Set the variable empty to restore each model's default.
+- **Phone Layout Of The Vocab Page**: on phones the theme picker and dark-mode toggle sit on their own row under the title, Category, Sort and Search share one left edge at full width, the Search field and button match in height, and the Move / Add to Category / Delete and generate rows use equal full-width controls. Desktop is unchanged.
+### Security
+- **API Login Required**: every `/api/*` route now answers `401` to a logged-out request when `SITE_PASSWORD` is set. Before this only the `/` and `/quiz` pages checked the login, so anyone could call the API directly to read, edit or delete words or use the Gemini key. With no password configured access stays open, as before.
+### Added
+- **Optional Monitoring**: Sentry (errors, request timing) and Langfuse (Gemini call traces) turn on only when their keys are set in `.env` or on Vercel. Both are forced off under `SKIP_DB=true`, and a missing package or unreachable service never breaks a request.
 ### Removed
-- **Unused API Routes**: `GET /api/category/<category>/count`, `POST /api/upload` (the Import button uses `/api/upload-local`) and the path form `GET /api/words/<category>` (the page uses `/api/words-query?category=…`, which stays). Nothing in the app called them.
+- **Poe Leftovers**: `.env.example` listed `POE_API_KEY`, `POE_MODEL` and `POE_TEMPERATURE`, which nothing read, and not the Gemini variables the app uses. It now lists `GOOGLE_API_KEY`, `GEMINI_MODEL` and `GEMINI_TEMPERATURE`, and the Poe mentions in comments are gone.
 
 
 ## [1.6.1] - 2026-02-09
