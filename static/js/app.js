@@ -2204,22 +2204,25 @@ async function navigateToExistingWord(category, wordId) {
 /**
  * Generate sample sentence for new word using Gemini
  */
-async function generateNewWordSample() {
+async function generateNewWordSample({ quiet = false } = {}) {
     const word = Elements.newWord.value.trim();
+    const setStatus = (text, className) => {
+        if (quiet) return;
+        Elements.addWordStatus.textContent = text;
+        Elements.addWordStatus.className = className;
+    };
 
     // Validate word is entered
     if (!word) {
-        Elements.addWordStatus.textContent = '⚠️ Please enter a word first';
-        Elements.addWordStatus.className = 'form-status error';
-        return;
+        setStatus('⚠️ Please enter a word first', 'form-status error');
+        return { ok: false, error: 'Please enter a word first' };
     }
 
     try {
         // Disable button during generation
         Elements.generateNewSampleBtn.disabled = true;
         Elements.generateNewSampleBtn.textContent = 'Generating...';
-        Elements.addWordStatus.textContent = '⏳ Generating sample sentence...';
-        Elements.addWordStatus.className = 'form-status';
+        setStatus('⏳ Generating sample sentence...', 'form-status');
 
         const response = await fetch('/api/generate-sample', {
             method: 'POST',
@@ -2242,19 +2245,21 @@ async function generateNewWordSample() {
                 Elements.newSample.value = data.sentence;
             }
 
-            Elements.addWordStatus.textContent = '✅ Sample sentence generated!';
-            Elements.addWordStatus.className = 'form-status success';
+            setStatus('✅ Sample sentence generated!', 'form-status success');
 
             console.log('✅ Sample sentence generated for new word');
-        } else {
-            Elements.addWordStatus.textContent = `❌ ${data.error || 'Failed to generate sample sentence'}`;
-            Elements.addWordStatus.className = 'form-status error';
+            return { ok: true };
         }
+
+        const error = data.error || 'Failed to generate sample sentence';
+        setStatus(`❌ ${error}`, 'form-status error');
+        return { ok: false, error };
 
     } catch (error) {
         console.error('Error generating sample sentence:', error);
-        Elements.addWordStatus.textContent = '❌ Network error while generating sample sentence';
-        Elements.addWordStatus.className = 'form-status error';
+        const message = 'Network error while generating sample sentence';
+        setStatus(`❌ ${message}`, 'form-status error');
+        return { ok: false, error: message };
     } finally {
         // Re-enable button
         Elements.generateNewSampleBtn.disabled = false;
@@ -2287,8 +2292,13 @@ function isChineseWord(text) {
  * Generate Chinese translation for new word using Gemini
  * Also supports reverse generation (Chinese -> English) if Word is empty and Translation is filled
  */
-async function generateNewWordTranslation() {
+async function generateNewWordTranslation({ quiet = false } = {}) {
     const word = Elements.newWord.value.trim();
+    const setStatus = (text, className) => {
+        if (quiet) return;
+        Elements.addWordStatus.textContent = text;
+        Elements.addWordStatus.className = className;
+    };
     const translation = Elements.newTranslation.value.trim();
 
     // Determine generation mode
@@ -2301,19 +2311,17 @@ async function generateNewWordTranslation() {
         sourceText = translation;
     } else if (!word) {
         // Both empty
-        Elements.addWordStatus.textContent = '⚠️ Please enter a word (or translation for reverse lookup) first';
-        Elements.addWordStatus.className = 'form-status error';
-        return;
+        setStatus('⚠️ Please enter a word (or translation for reverse lookup) first', 'form-status error');
+        return { ok: false, error: 'Please enter a word first' };
     }
 
     try {
         // Disable button during generation
         Elements.generateNewTransBtn.disabled = true;
         Elements.generateNewTransBtn.textContent = 'Generating...';
-        Elements.addWordStatus.textContent = mode === 'normal'
+        setStatus(mode === 'normal'
             ? '⏳ Generating translation...'
-            : '⏳ Generating English matching words...';
-        Elements.addWordStatus.className = 'form-status';
+            : '⏳ Generating English matching words...', 'form-status');
 
         // Get selected model from translation dropdown or default to gemini-4-hydrogen
         const modelSelect = document.getElementById('transModelSelect');
@@ -2351,33 +2359,62 @@ async function generateNewWordTranslation() {
                     Elements.newTranslation.value = formattedTranslation;
                 }
 
-                Elements.addWordStatus.textContent = '✅ Translation generated!';
+                setStatus('✅ Translation generated!', 'form-status success');
             } else {
                 // Reverse flow: Fill Word field
                 // Ensure we handle potential multiple lines/formats nicely, though the prompt asks for Chinese commas
                 const formattedWord = data.translation.replace(/\n/g, ', ');
                 Elements.newWord.value = formattedWord;
 
-                Elements.addWordStatus.textContent = '✅ English word generated!';
+                setStatus('✅ English word generated!', 'form-status success');
             }
 
-            Elements.addWordStatus.className = 'form-status success';
             console.log(`✅ Generation complete (Mode: ${mode})`);
-
-        } else {
-            Elements.addWordStatus.textContent = `❌ ${data.error || 'Failed to generate'}`;
-            Elements.addWordStatus.className = 'form-status error';
+            return { ok: true };
         }
+
+        const error = data.error || 'Failed to generate';
+        setStatus(`❌ ${error}`, 'form-status error');
+        return { ok: false, error };
 
     } catch (error) {
         console.error('Error generating:', error);
-        Elements.addWordStatus.textContent = '❌ Network error while generating';
-        Elements.addWordStatus.className = 'form-status error';
+        setStatus('❌ Network error while generating', 'form-status error');
+        return { ok: false, error: 'Network error while generating' };
     } finally {
         // Re-enable button
         Elements.generateNewTransBtn.disabled = false;
         Elements.generateNewTransBtn.textContent = '✨ Generate';
     }
+}
+
+/**
+ * Auto-fill a new English word: generate the Chinese translation and one
+ * example sentence at the same time. They are independent, so a failure of one
+ * keeps the other; the status line reports both together.
+ */
+async function generateNewWordTranslationAndSample() {
+    Elements.addWordStatus.textContent = '⏳ Generating translation and sample sentence...';
+    Elements.addWordStatus.className = 'form-status';
+
+    const [translation, sample] = await Promise.all([
+        generateNewWordTranslation({ quiet: true }),
+        generateNewWordSample({ quiet: true })
+    ]);
+
+    if (translation.ok && sample.ok) {
+        Elements.addWordStatus.textContent = '✅ Translation and sample sentence generated!';
+        Elements.addWordStatus.className = 'form-status success';
+        return;
+    }
+
+    const parts = [];
+    if (translation.ok) parts.push('✅ Translation generated');
+    else parts.push(`❌ Translation: ${translation.error}`);
+    if (sample.ok) parts.push('✅ Sample sentence generated');
+    else parts.push(`❌ Sample sentence: ${sample.error}`);
+    Elements.addWordStatus.textContent = parts.join(' · ');
+    Elements.addWordStatus.className = 'form-status error';
 }
 
 /**
@@ -2630,9 +2667,10 @@ function displaySearchResults(data) {
                     } else {
                         // Pre-fill word
                         Elements.newWord.value = data.query;
-                        // Auto-generate the translation only for English words
+                        // Auto-generate the translation and an example sentence
+                        // only for English words
                         if (isEnglishWord(Elements.newWord.value)) {
-                            generateNewWordTranslation();
+                            generateNewWordTranslationAndSample();
                         }
                     }
                 });
