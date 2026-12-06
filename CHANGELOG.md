@@ -3,6 +3,7 @@
 
 ## [Unreleased]
 ### Changed
+- **Example Sentence With The Translation**: when you add an English word from an empty search, the app now generates one example sentence at the same time as the 2 Chinese translations, so the Sample Sentence box is filled in too. If one of the two fails, the other is kept and the message says which failed. Chinese and other non-English words are unchanged.
 - **Yellow Bars In Review History**: on the Settings page, days below the daily target are now pure yellow (`#FFFF00`) instead of blue, in every GUI theme and in dark mode. The target line is darker and thicker so it still stands out over the bars (pink in Cyberpunk). Days that reached the target stay green.
 ### Fixed
 - **Move The Cursor In The Search Box On Phones**: tapping the search box selects the whole word only on the tap that opens it; tapping again places the cursor where you tap, so you can edit part of the word. Desktop clicks still select the whole word.
