@@ -1331,11 +1331,11 @@ function displaySampleSentences(sampleText) {
             Elements.sampleDisplay.appendChild(ol);
             Elements.sampleDisplay.classList.remove('empty');
         } else {
-            Elements.sampleDisplay.innerHTML = '<p class="empty-hint">No sample sentences yet. Click Edit to add some.</p>';
+            Elements.sampleDisplay.innerHTML = '<p class="empty-hint">No sample sentences yet. Click Generate to add some.</p>';
             Elements.sampleDisplay.classList.add('empty');
         }
     } else {
-        Elements.sampleDisplay.innerHTML = '<p class="empty-hint">No sample sentences yet. Click Edit to add some.</p>';
+        Elements.sampleDisplay.innerHTML = '<p class="empty-hint">No sample sentences yet. Click Generate to add some.</p>';
         Elements.sampleDisplay.classList.add('empty');
     }
 

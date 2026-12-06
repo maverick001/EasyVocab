@@ -575,6 +575,16 @@ button {
     left: 100%;
 }
 
+/* Button-style links (<a class="btn">, e.g. Settings) never show the default link underline */
+a.btn,
+a.btn:link,
+a.btn:visited,
+a.btn:hover,
+a.btn:focus,
+a.btn:active {
+    text-decoration: none;
+}
+
 .btn-primary {
     background: linear-gradient(135deg, var(--primary-blue), var(--primary-dark));
     color: white;
