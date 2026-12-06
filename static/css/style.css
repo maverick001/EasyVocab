@@ -2416,6 +2416,12 @@ body.dark-mode .search-results-panel {
     margin-bottom: var(--spacing-xs);
 }
 
+/* Hint wording differs by device: Ctrl+V on desktop, long press on a phone.
+   The mobile block at the end of this file swaps them. */
+.hint-mobile {
+    display: none;
+}
+
 /* Delete Word Modal - per-category checklist */
 .category-checkbox-list {
     display: flex;
@@ -3106,6 +3112,28 @@ body.dark-mode .quiz-word {
     .vocab-page .word-section {
         padding-left: 0;
         padding-right: 0;
+    }
+
+    /* No Ctrl+V on a phone: the paste area is editable (app.js), so a long
+       press shows the system Paste bubble. Swap the hint wording to match and
+       hide the caret and selection highlight in the empty box. */
+    .vocab-page .hint-desktop {
+        display: none;
+    }
+
+    .vocab-page .hint-mobile {
+        display: inline;
+    }
+
+    .vocab-page .paste-area {
+        caret-color: transparent;
+        -webkit-user-select: text;
+        user-select: text;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .vocab-page .paste-area ::selection {
+        background: transparent;
     }
 
     /* Header: the theme picker + dark-mode toggle were absolutely centred over

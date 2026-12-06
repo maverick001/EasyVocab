@@ -567,6 +567,11 @@ function setupEventListeners() {
 
     // Paste Event Listeners
     Elements.pasteArea.addEventListener('paste', handlePasteEvent);
+    // Phones: the area is editable (see togglePasteModal) so a long press shows
+    // the system Paste bubble. Refuse typing; only the paste event is wanted.
+    Elements.pasteArea.addEventListener('beforeinput', (e) => {
+        if (e.inputType !== 'insertFromPaste') e.preventDefault();
+    });
     // Also listen on window when modal is open, for better UX
     window.addEventListener('paste', (e) => {
         if (Elements.pasteImageModal.style.display === 'block') {
@@ -742,6 +747,13 @@ function togglePasteModal(show) {
         Elements.uploadImageBtn.disabled = true;
         Elements.uploadImageBtn.textContent = pasteConfirmLabel();
         Elements.pasteStatus.textContent = '';
+
+        // A phone has no Ctrl+V, and a plain div gets no long-press Paste
+        // bubble. An editable one does, and the bubble works over http too.
+        // inputmode=none keeps the soft keyboard from opening.
+        const isPhone = window.matchMedia('(max-width: 768px)').matches;
+        Elements.pasteArea.contentEditable = isPhone ? 'true' : 'false';
+        Elements.pasteArea.setAttribute('inputmode', 'none');
         Elements.pasteArea.focus();
     }
 }
@@ -783,27 +795,36 @@ function handlePasteEvent(event) {
         const blob = item.getAsFile();
         if (!blob) continue;
 
-        currentPastedFile = blob;
+        showPastedImage(blob);
         foundImage = true;
-
-        // Show preview
-        const reader = new FileReader();
-        reader.onload = function (e) {
-            Elements.pastePreview.src = e.target.result;
-            Elements.pastePreview.style.display = 'block';
-            Elements.pasteArea.querySelector('.paste-placeholder').style.display = 'none';
-            Elements.uploadImageBtn.disabled = false;
-            Elements.pasteStatus.textContent = '';
-        };
-        reader.readAsDataURL(blob);
         break;
     }
 
-    if (!foundImage) {
-        Elements.pasteStatus.textContent = '❌ No image found in clipboard.';
-        Elements.pasteStatus.style.color = 'var(--error)';
-        setTimeout(() => Elements.pasteStatus.textContent = '', 3000);
-    }
+    if (!foundImage) showPasteError('❌ No image found in clipboard.');
+}
+
+/**
+ * Keep an image as the modal's pending file and show its preview.
+ * Called from handlePasteEvent, for Ctrl+V and for the phone's long-press Paste.
+ */
+function showPastedImage(blob) {
+    currentPastedFile = blob;
+
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        Elements.pastePreview.src = e.target.result;
+        Elements.pastePreview.style.display = 'block';
+        Elements.pasteArea.querySelector('.paste-placeholder').style.display = 'none';
+        Elements.uploadImageBtn.disabled = false;
+        Elements.pasteStatus.textContent = '';
+    };
+    reader.readAsDataURL(blob);
+}
+
+function showPasteError(message) {
+    Elements.pasteStatus.textContent = message;
+    Elements.pasteStatus.style.color = 'var(--error)';
+    setTimeout(() => Elements.pasteStatus.textContent = '', 3000);
 }
 
 /**
