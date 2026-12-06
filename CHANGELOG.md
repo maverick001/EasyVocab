@@ -7,6 +7,7 @@
 - **Yellow Bars In Review History**: on the Settings page, days below the daily target are now pure yellow (`#FFFF00`) instead of blue, in every GUI theme and in dark mode. The target line is darker and thicker so it still stands out over the bars (pink in Cyberpunk). Days that reached the target stay green.
 ### Fixed
 - **No Underline On Button Links**: the Settings button (vocab page and quiz page) and any other button-style link no longer show the browser's default underline, in every state and GUI theme.
+- **Empty Sample Sentence Hint**: when a word has no sample sentences, the hint now reads "Click Generate to add some." instead of "Click Edit to add some."
 - **Move The Cursor In The Search Box On Phones**: tapping the search box selects the whole word only on the tap that opens it; tapping again places the cursor where you tap, so you can edit part of the word. Desktop clicks still select the whole word.
 ### Added
 - **IPA Next To The Word**: when a word has IPA, it now shows beside the word, before the pencil button, in smaller muted text, exactly as saved. It updates as soon as you save the IPA. On phones it sits on its own line below the word, above the edit buttons. The IPA button still opens the editor.
