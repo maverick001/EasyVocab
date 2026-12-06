@@ -300,12 +300,18 @@
                     <button id="closePasteImageBtn" class="btn-close">&times;</button>
                 </div>
                 <div class="modal-body">
-                    <p class="modal-hint">Paste an image from your clipboard (Ctrl+V)</p>
+                    <p class="modal-hint">
+                        <span class="hint-desktop">Paste an image from your clipboard (Ctrl+V)</span>
+                        <span class="hint-mobile">Copy an image, then long-press the box below and tap Paste</span>
+                    </p>
 
+                    <!-- On phones app.js makes this editable so a long press shows the
+                         system Paste bubble; the paste handler swallows the actual paste. -->
                     <div id="pasteArea" class="paste-area" tabindex="0">
                         <div class="paste-placeholder">
                             <span class="icon">📋</span>
-                            <span>Click here & Paste Image</span>
+                            <span class="hint-desktop">Click here & Paste Image</span>
+                            <span class="hint-mobile">Long-press here, then tap Paste</span>
                         </div>
                         <img id="pastePreview" class="paste-preview" style="display: none;">
                     </div>

@@ -8,6 +8,7 @@
 - **Move The Cursor In The Search Box On Phones**: tapping the search box selects the whole word only on the tap that opens it; tapping again places the cursor where you tap, so you can edit part of the word. Desktop clicks still select the whole word.
 ### Added
 - **IPA Next To The Word**: when a word has IPA, it now shows beside the word, before the pencil button, in smaller muted text, exactly as saved. It updates as soon as you save the IPA. On phones it sits on its own line below the word, above the edit buttons. The IPA button still opens the editor.
+- **Paste Images On Phones**: on screens 768px wide or less, the Add Image popup (for an existing word and for a new word) can now take a pasted image: copy an image, long-press the box and tap the phone's Paste option, then save. It works on the https site and on a plain-http address. Desktop is unchanged: Ctrl+V still works.
 
 
 ## [5.1] - 2026-12-03
