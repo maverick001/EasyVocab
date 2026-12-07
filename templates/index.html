@@ -408,6 +408,13 @@
     <!-- Toast: transient confirmation, fades itself out -->
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+    <!-- Notice popup: replaces alert() for showError(); fades out after 2s
+         unless the pointer is on it -->
+    <div id="noticePopup" class="notice-popup" role="alert" aria-live="assertive">
+        <p id="noticeText" class="notice-popup-text"></p>
+        <button type="button" id="noticeOkBtn" class="notice-popup-ok">OK</button>
+    </div>
+
     </div>
 
     <!-- JavaScript -->

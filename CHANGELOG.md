@@ -4,6 +4,7 @@
 ## [Unreleased]
 ### Changed
 - **Example Sentence With The Translation**: when you add an English word from an empty search, the app now generates one example sentence at the same time as the 2 Chinese translations, so the Sample Sentence box is filled in too. If one of the two fails, the other is kept and the message says which failed. Chinese and other non-English words are unchanged.
+- **Messages Fade Away By Themselves**: on the vocab page, messages such as "Word is already in this category" or "Failed to save" now show in a popup in the middle of the screen that fades away after 2 seconds if you don't click OK. While the mouse is over it (or your finger is on it on a phone) it stays up, and Esc closes it. Works on desktop and mobile. Delete confirmations still wait for your answer.
 - **Yellow Bars In Review History**: on the Settings page, days below the daily target are now pure yellow (`#FFFF00`) instead of blue, in every GUI theme and in dark mode. The target line is darker and thicker so it still stands out over the bars (pink in Cyberpunk). Days that reached the target stay green.
 ### Fixed
 - **No Underline On Button Links**: the Settings button (vocab page and quiz page) and any other button-style link no longer show the browser's default underline, in every state and GUI theme.
