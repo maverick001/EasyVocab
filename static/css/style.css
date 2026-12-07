@@ -3100,6 +3100,81 @@ body.dark-mode .quiz-word {
     }
 }
 
+/* ============================================
+   Notice popup - showError(), fades out after 2s
+   ============================================ */
+
+/*
+ * Centered like the browser alert it replaces, above modals and the toast.
+ * No backdrop: the page stays usable while it counts down. Colors come from
+ * the theme variables, so dark mode needs no extra rules.
+ */
+.notice-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 3100;
+    width: max-content;
+    min-width: min(308px, calc(100vw - 2 * var(--spacing-lg)));
+    max-width: min(484px, calc(100vw - 2 * var(--spacing-lg)));
+    padding: 1.375rem 1.375rem 1.1rem;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color, rgba(0, 0, 0, 0.08));
+    border-radius: var(--radius-md);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, -50%) scale(0.96);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
+}
+
+.notice-popup.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.notice-popup-text {
+    margin: 0 0 1.1rem;
+    font-size: 1.045rem;
+    font-weight: 700;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.notice-popup-ok {
+    display: block;
+    margin-left: auto;
+    min-width: 70px;
+    padding: 0.5rem 1.2rem;
+    background: var(--primary-dark);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 0.99rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.notice-popup-ok:hover,
+.notice-popup-ok:focus-visible {
+    filter: brightness(1.1);
+}
+
+body.dark-mode .notice-popup-ok {
+    color: #1A1D23;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .notice-popup,
+    .notice-popup.visible {
+        transition: opacity 0.25s ease, visibility 0.25s;
+        transform: translate(-50%, -50%);
+    }
+}
+
 
 /* ============================================
    Vocab Page - Mobile Layout (Galaxy S23 et al.)

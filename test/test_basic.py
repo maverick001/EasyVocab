@@ -829,6 +829,16 @@ class TestImageDisplayModalMarkup:
             markup = f.read()
         assert 'id="toast"' in markup
 
+    def test_index_has_notice_popup(self):
+        """showError() needs the self-fading popup and its OK button"""
+        from app import app
+        template_path = os.path.join(app.root_path, 'templates', 'index.html')
+        with open(template_path, encoding='utf-8') as f:
+            markup = f.read()
+        assert 'id="noticePopup"' in markup
+        assert 'id="noticeText"' in markup
+        assert 'id="noticeOkBtn"' in markup
+
     def test_move_button_survives(self):
         """Add sits beside Move; it does not replace it"""
         from app import app

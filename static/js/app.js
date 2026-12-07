@@ -66,6 +66,11 @@ const Elements = {
     // Toast
     toast: null,
 
+    // Notice popup (showError)
+    noticePopup: null,
+    noticeText: null,
+    noticeOkBtn: null,
+
     // Translation elements
     translationDisplay: null,
     translationEdit: null,
@@ -290,6 +295,11 @@ function cacheDOMElements() {
     // Toast
     Elements.toast = document.getElementById('toast');
 
+    // Notice popup (showError)
+    Elements.noticePopup = document.getElementById('noticePopup');
+    Elements.noticeText = document.getElementById('noticeText');
+    Elements.noticeOkBtn = document.getElementById('noticeOkBtn');
+
     // Translation
     Elements.translationDisplay = document.getElementById('translationDisplay');
     Elements.translationEdit = document.getElementById('translationEdit');
@@ -411,6 +421,9 @@ function cacheDOMElements() {
  * Setup all event listeners
  */
 function setupEventListeners() {
+    // Notice popup first, so a failure in the wiring below can still be shown
+    setupNoticePopup();
+
     // Category selection
     Elements.categorySelect.addEventListener('change', handleCategoryChange);
     Elements.deleteCategoryBtn.addEventListener('click', deleteCurrentCategory);
@@ -627,12 +640,67 @@ function showLoading(show) {
     Elements.loadingIndicator.style.display = show ? 'block' : 'none';
 }
 
+// How long a notice stays up when nobody touches it.
+const NOTICE_TIMEOUT_MS = 2000;
+
+// Timer for the notice on screen; a new notice or a hover restarts it.
+let noticeTimer = null;
+
 /**
- * Show error message as popup alert
+ * Show a message in a centered popup with an OK button.
+ *
+ * Replaces the browser's alert(), which a page cannot close by itself. The
+ * popup fades out after NOTICE_TIMEOUT_MS unless the pointer is on it (mouse
+ * hover on desktop, a finger down on a phone); the countdown starts again when
+ * the pointer leaves. OK or Escape closes it at once. It does not block the
+ * page, so callers must not rely on code after showError() waiting for it.
  */
 function showError(message) {
-    // Display as popup alert window
-    alert(message);
+    if (!Elements.noticePopup) {
+        // Elements not cached yet (or markup missing): fall back to a plain alert
+        alert(message);
+        return;
+    }
+
+    Elements.noticeText.textContent = message;
+    Elements.noticePopup.classList.add('visible');
+    startNoticeTimer();
+}
+
+function startNoticeTimer() {
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(hideNotice, NOTICE_TIMEOUT_MS);
+}
+
+function pauseNoticeTimer() {
+    clearTimeout(noticeTimer);
+    noticeTimer = null;
+}
+
+function hideNotice() {
+    pauseNoticeTimer();
+    Elements.noticePopup.classList.remove('visible');
+}
+
+function setupNoticePopup() {
+    const popup = Elements.noticePopup;
+    if (!popup) return;
+
+    Elements.noticeOkBtn.addEventListener('click', hideNotice);
+
+    // Pointer events cover both: a mouse enters on hover, a finger on touch-down
+    popup.addEventListener('pointerenter', () => {
+        if (popup.classList.contains('visible')) pauseNoticeTimer();
+    });
+    popup.addEventListener('pointerleave', () => {
+        if (popup.classList.contains('visible')) startNoticeTimer();
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && popup.classList.contains('visible')) {
+            hideNotice();
+        }
+    });
 }
 
 // Timer for the toast currently on screen, so a second toast replaces the
@@ -642,9 +710,9 @@ let toastTimer = null;
 /**
  * Show a transient confirmation that fades itself out.
  *
- * For messages the user should see but need not acknowledge - errors still use
- * showError()'s blocking alert. Deliberately generic so other call sites can
- * adopt it.
+ * For confirmations the user need not acknowledge; errors and warnings use
+ * showError()'s centered popup instead. Deliberately generic so other call
+ * sites can adopt it.
  */
 function showToast(message) {
     if (!Elements.toast) return;
@@ -3271,7 +3339,7 @@ async function addWordToCategory() {
             // Check if this is a duplicate word error
             if (data.duplicate) {
                 // Show popup warning for duplicate
-                alert(data.error || 'This word already exists in the target category');
+                showError(data.error || 'This word already exists in the target category');
             } else {
                 showError(data.error || 'Failed to add category');
             }
