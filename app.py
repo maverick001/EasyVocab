@@ -2950,6 +2950,28 @@ def clean_gemini_response(text):
     return "\n".join(final_lines).strip()
 
 
+GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+
+# Gemini clients kept for reuse, one per API key and set of options. A new
+# client costs about 0.85 s per call (setting up TLS and connecting to Google);
+# a kept one reuses its open connection on later requests to the same instance.
+_gemini_clients = {}
+
+
+def gemini_client(**options):
+    """
+    The shared Gemini client (OpenAI-compatible) for these options, created on
+    first use. Options such as timeout and max_retries go to the client as is.
+    """
+    # OpenAI is part of the key so a stand-in client (tests) never reuses a real one
+    key = (OpenAI, app.config["GEMINI_API_KEY"], tuple(sorted(options.items())))
+    client = _gemini_clients.get(key)
+    if client is None:
+        client = OpenAI(api_key=app.config["GEMINI_API_KEY"], base_url=GEMINI_BASE_URL, **options)
+        _gemini_clients[key] = client
+    return client
+
+
 _CONFIGURED_EFFORT = object()
 
 
@@ -3019,10 +3041,8 @@ def generate_sample_sentence():
                 }
             ), 500
 
-        # Initialize OpenAI client with Gemini API endpoint
-        client = OpenAI(
-            api_key=app.config["GEMINI_API_KEY"], base_url="https://generativelanguage.googleapis.com/v1beta/openai/"
-        )
+        # Shared Gemini client: reuses the open connection (see gemini_client)
+        client = gemini_client()
 
         # The prompt depends on the model: hydrogen explains nouns, others
         # write a plain sentence (see utils/sample_prompts.py)
@@ -3088,10 +3108,8 @@ def generate_translation():
                 }
             ), 500
 
-        # Initialize OpenAI client with Gemini API endpoint
-        client = OpenAI(
-            api_key=app.config["GEMINI_API_KEY"], base_url="https://generativelanguage.googleapis.com/v1beta/openai/"
-        )
+        # Shared Gemini client: reuses the open connection (see gemini_client)
+        client = gemini_client()
 
         # Prepare prompt based on mode
         if mode == "reverse":
@@ -3156,12 +3174,7 @@ def generate_quiz_distractors(word, wrong_count):
     last_error = None
     for _ in range(QUIZ_OPTIONS_ATTEMPTS):
         try:
-            client = OpenAI(
-                api_key=app.config["GEMINI_API_KEY"],
-                base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
-                timeout=QUIZ_OPTIONS_TIMEOUT_SECONDS,
-                max_retries=0,
-            )
+            client = gemini_client(timeout=QUIZ_OPTIONS_TIMEOUT_SECONDS, max_retries=0)
             response = create_gemini_completion(
                 client,
                 app.config["GEMINI_QUIZ_MODEL"],
