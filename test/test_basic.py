@@ -1310,6 +1310,58 @@ class TestMonitoring:
         assert set(calls[0]) == {'model', 'messages', 'temperature', 'reasoning_effort'}
 
 
+class TestGeminiClientReuse:
+    """Gemini calls share one client, so later calls reuse its open connection"""
+
+    @staticmethod
+    def _fake_openai(monkeypatch, made):
+        """Stand-in OpenAI class that records each client it builds"""
+        import app as app_module
+
+        class FakeCompletions:
+            def create(self, **kwargs):
+                message = type('Message', (), {'content': 'fake reply'})()
+                return type('Response', (), {'choices': [type('Choice', (), {'message': message})()]})()
+
+        class FakeClient:
+            def __init__(self, **kwargs):
+                made.append(kwargs)
+                self.chat = type('Chat', (), {'completions': FakeCompletions()})()
+
+        monkeypatch.setattr(app_module, 'OpenAI', FakeClient)
+        monkeypatch.setitem(app_module.app.config, 'GEMINI_API_KEY', 'test-key')
+        return app_module
+
+    def test_generate_routes_build_one_client_between_them(self, monkeypatch):
+        made = []
+        app_module = self._fake_openai(monkeypatch, made)
+        app_module.app.config['TESTING'] = True
+        client = app_module.app.test_client()
+        with client.session_transaction() as sess:
+            sess['logged_in'] = True
+        for route in ('/api/generate-sample', '/api/generate-translation', '/api/generate-sample'):
+            assert client.post(route, json={'word': 'apple'}).status_code == 200
+        assert made == [{'api_key': 'test-key', 'base_url': app_module.GEMINI_BASE_URL}]
+
+    def test_different_options_get_their_own_client(self, monkeypatch):
+        made = []
+        app_module = self._fake_openai(monkeypatch, made)
+        plain = app_module.gemini_client()
+        quiz = app_module.gemini_client(timeout=8.0, max_retries=0)
+        assert plain is not quiz
+        assert app_module.gemini_client(timeout=8.0, max_retries=0) is quiz
+        assert made[1] == {'api_key': 'test-key', 'base_url': app_module.GEMINI_BASE_URL,
+                           'timeout': 8.0, 'max_retries': 0}
+
+    def test_a_new_api_key_gets_a_new_client(self, monkeypatch):
+        made = []
+        app_module = self._fake_openai(monkeypatch, made)
+        first = app_module.gemini_client()
+        monkeypatch.setitem(app_module.app.config, 'GEMINI_API_KEY', 'other-key')
+        assert app_module.gemini_client() is not first
+        assert [kw['api_key'] for kw in made] == ['test-key', 'other-key']
+
+
 class TestGeminiReasoningEffort:
     """Gemini calls ask for low reasoning effort, and fall back if a model rejects it"""
 
