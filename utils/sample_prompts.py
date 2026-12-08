@@ -2,9 +2,10 @@
 Prompts for generating example sentences, chosen by the Gemini model in use.
 
 Only two models are used in the app:
-- gemini-4-hydrogen: noun-aware prompt. A noun or noun phrase gets a sentence
-  that explains what it is; any other word gets a plain daily-life sentence.
-- gemini-3.5-flash-lite: plain IELTS-level sentence, with no noun distinction.
+- gemini-3.5-flash-lite (the default): noun-aware prompt. A noun or noun phrase
+  gets a sentence that explains what it is; any other word gets a plain
+  daily-life sentence.
+- gemini-4-hydrogen: plain IELTS-level sentence, with no noun distinction.
 
 Any other model name (for example from a stale browser tab) gets the plain
 prompt, which needs nothing from the model beyond following instructions.
@@ -41,5 +42,5 @@ def build_sample_prompt(model, word):
     Returns:
         The full prompt text
     """
-    template = NOUN_AWARE_PROMPT if model == MODEL_HYDROGEN else PLAIN_IELTS_PROMPT
+    template = NOUN_AWARE_PROMPT if model == MODEL_FLASH_LITE else PLAIN_IELTS_PROMPT
     return template.replace("{word}", word)

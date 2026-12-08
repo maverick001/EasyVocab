@@ -1785,17 +1785,17 @@ class TestSwipeNavigation:
 
 
 class TestModelSpecificSamplePrompt:
-    """gemini-4-hydrogen gets the noun-aware prompt; everything else a plain one"""
+    """gemini-3.5-flash-lite gets the noun-aware prompt; everything else a plain one"""
 
-    def test_hydrogen_gets_noun_aware_prompt(self):
+    def test_flash_lite_gets_noun_aware_prompt(self):
         from utils.sample_prompts import build_sample_prompt
-        prompt = build_sample_prompt('gemini-4-hydrogen', 'brunt')
+        prompt = build_sample_prompt('gemini-3.5-flash-lite', 'brunt')
         assert 'noun or noun phrase' in prompt
         assert 'explains what it is' in prompt
 
-    def test_flash_lite_gets_plain_prompt_without_noun_rule(self):
+    def test_hydrogen_gets_plain_prompt_without_noun_rule(self):
         from utils.sample_prompts import build_sample_prompt
-        prompt = build_sample_prompt('gemini-3.5-flash-lite', 'brunt')
+        prompt = build_sample_prompt('gemini-4-hydrogen', 'brunt')
         assert 'noun' not in prompt.lower()
         assert 'IELTS' in prompt
 
@@ -1811,7 +1811,7 @@ class TestModelSpecificSamplePrompt:
             assert prompt.count('"set {up}"') >= 1
 
     def test_generate_sample_route_uses_model_specific_prompt(self, monkeypatch):
-        """The route sends hydrogen's prompt for hydrogen and the plain one for flash-lite"""
+        """The route sends the noun-aware prompt for flash-lite and the plain one for hydrogen"""
         import app as app_module
         sent = []
 
@@ -1833,25 +1833,25 @@ class TestModelSpecificSamplePrompt:
         monkeypatch.setitem(app_module.app.config, 'TESTING', True)
         monkeypatch.setitem(app_module.app.config, 'GEMINI_API_KEY', 'test-key')
         client = app_module.app.test_client()
-        for model in ('gemini-4-hydrogen', 'gemini-3.5-flash-lite'):
+        for model in ('gemini-3.5-flash-lite', 'gemini-4-hydrogen'):
             response = client.post('/api/generate-sample', json={'word': 'brunt', 'model': model})
             assert response.status_code == 200
         assert 'noun or noun phrase' in sent[0][1]
         assert 'noun' not in sent[1][1].lower()
 
-    def test_config_default_model_is_hydrogen(self):
+    def test_config_default_model_is_flash_lite(self):
         import importlib
         import config
         old = os.environ.pop('GEMINI_MODEL', None)
         try:
             importlib.reload(config)
-            assert config.Config.GEMINI_MODEL == 'gemini-4-hydrogen'
+            assert config.Config.GEMINI_MODEL == 'gemini-3.5-flash-lite'
         finally:
             if old is not None:
                 os.environ['GEMINI_MODEL'] = old
             importlib.reload(config)
 
-    def test_dropdowns_offer_only_the_two_models_with_hydrogen_selected(self):
+    def test_dropdowns_offer_only_the_two_models_with_flash_lite_selected(self):
         import re
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         with open(os.path.join(root, 'templates', 'index.html'), encoding='utf-8') as f:
@@ -1859,12 +1859,48 @@ class TestModelSpecificSamplePrompt:
         for select_id in ('transModelSelect', 'modelSelect'):
             block = re.search(rf'<select id="{select_id}".*?</select>', html, re.S).group(0)
             values = re.findall(r'<option value="([^"]+)"', block)
-            assert values == ['gemini-4-hydrogen', 'gemini-3.5-flash-lite']
-            assert 'value="gemini-4-hydrogen" selected' in block
+            assert values == ['gemini-3.5-flash-lite', 'gemini-4-hydrogen']
+            assert 'value="gemini-3.5-flash-lite" selected' in block
+            assert block.count(' selected') == 1
 
-    def test_js_fallbacks_use_hydrogen(self):
+    def test_js_fallbacks_use_flash_lite(self):
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         with open(os.path.join(root, 'static', 'js', 'app.js'), encoding='utf-8') as f:
             js = f.read()
         assert 'gemini-3.7' not in js
-        assert js.count("'gemini-4-hydrogen'") >= 3
+        assert js.count("'gemini-3.5-flash-lite'") >= 3
+        assert "'gemini-4-hydrogen'" not in js
+
+
+class TestDropRepeatedTranslation:
+    """Generate translation shows a translation once when Gemini repeats it"""
+
+    @pytest.mark.parametrize('text, expected', [
+        ('瀑布，瀑布', '瀑布'),
+        ('瀑布， 瀑布', '瀑布'),
+        ('northerner，northerner', 'northerner'),
+        ('瀑布，飞瀑', '瀑布，飞瀑'),
+        ('公顷，公頃', '公顷，公頃'),          # a variant is not an exact repeat
+        ('失言', '失言'),
+        ('辅修，副修，辅修', '辅修，副修'),
+        ('', ''),
+    ])
+    def test_only_exact_repeats_are_dropped(self, text, expected):
+        from app import drop_repeated_translation
+        assert drop_repeated_translation(text) == expected
+
+    def test_route_drops_the_repeat(self, monkeypatch):
+        import app as app_module
+
+        class FakeResponse:
+            choices = [type('Choice', (), {'message': type('Message', (), {'content': '瀑布，瀑布'})()})()]
+
+        monkeypatch.setattr(app_module, 'create_gemini_completion', lambda *a, **kw: FakeResponse())
+        monkeypatch.setattr(app_module, 'OpenAI', lambda **kw: object())
+        monkeypatch.setitem(app_module.app.config, 'TESTING', True)
+        monkeypatch.setitem(app_module.app.config, 'GEMINI_API_KEY', 'test-key')
+        client = app_module.app.test_client()
+        with client.session_transaction() as sess:
+            sess['logged_in'] = True
+        response = client.post('/api/generate-translation', json={'word': 'waterfall'})
+        assert response.get_json() == {'success': True, 'translation': '瀑布'}

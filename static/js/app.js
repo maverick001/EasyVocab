@@ -2017,7 +2017,7 @@ async function generateSampleSentence() {
 
         // Get selected model from dropdown
         const modelSelect = document.getElementById('modelSelect');
-        const selectedModel = modelSelect ? modelSelect.value : 'gemini-4-hydrogen';
+        const selectedModel = modelSelect ? modelSelect.value : 'gemini-3.5-flash-lite';
 
         const response = await fetch('/api/generate-sample', {
             method: 'POST',
@@ -2079,7 +2079,7 @@ async function generateTranslation() {
 
         // Get selected model from translation dropdown
         const modelSelect = document.getElementById('transModelSelect');
-        const selectedModel = modelSelect ? modelSelect.value : 'gemini-4-hydrogen';
+        const selectedModel = modelSelect ? modelSelect.value : 'gemini-3.5-flash-lite';
 
         const response = await fetch('/api/generate-translation', {
             method: 'POST',
@@ -2391,9 +2391,9 @@ async function generateNewWordTranslation({ quiet = false } = {}) {
             ? '⏳ Generating translation...'
             : '⏳ Generating English matching words...', 'form-status');
 
-        // Get selected model from translation dropdown or default to gemini-4-hydrogen
+        // Get selected model from translation dropdown or default to gemini-3.5-flash-lite
         const modelSelect = document.getElementById('transModelSelect');
-        const selectedModel = modelSelect ? modelSelect.value : 'gemini-4-hydrogen';
+        const selectedModel = modelSelect ? modelSelect.value : 'gemini-3.5-flash-lite';
 
         const response = await fetch('/api/generate-translation', {
             method: 'POST',

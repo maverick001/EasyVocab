@@ -68,7 +68,10 @@ class Config:
 
     # Gemini API Configuration (OpenAI-compatible)
     GEMINI_API_KEY = os.environ.get('GOOGLE_API_KEY')
-    GEMINI_MODEL = os.environ.get('GEMINI_MODEL', 'gemini-4-hydrogen')
+    # Default model for Generate (sample sentence, translation, auto-fill). A
+    # benchmark on 25 saved words: translations ~0.8s here against ~2.4s for
+    # gemini-4-hydrogen, sample sentences ~1.8s against ~2.3s.
+    GEMINI_MODEL = os.environ.get('GEMINI_MODEL', 'gemini-3.5-flash-lite')
     # Model that writes the wrong options in multiple-choice quiz mode. A short
     # answer needs no big model: this one takes ~1s where gemini-4-hydrogen
     # takes ~3.4s.
