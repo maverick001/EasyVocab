@@ -3069,6 +3069,21 @@ def generate_sample_sentence():
         flush_langfuse()
 
 
+def drop_repeated_translation(text):
+    """
+    The translation without a repeat: "瀑布，瀑布" -> "瀑布". The prompt asks for
+    2 translations separated by a Chinese comma, and gemini-3.5-flash-lite
+    sometimes gives the same one twice. Only exact repeats are dropped; a
+    variant such as "公顷，公頃" stays.
+    """
+    kept = []
+    for part in text.split("，"):
+        if part.strip() and part.strip() in (k.strip() for k in kept):
+            continue
+        kept.append(part)
+    return "，".join(kept)
+
+
 @app.route("/api/generate-translation", methods=["POST"])
 def generate_translation():
     """
@@ -3078,7 +3093,7 @@ def generate_translation():
     Request Body (JSON):
         {
             "word": "example",
-            "model": "gemini-4-hydrogen",  # optional
+            "model": "gemini-3.5-flash-lite",  # optional
             "mode": "normal" | "reverse"  # optional, default "normal"
         }
 
@@ -3126,8 +3141,8 @@ def generate_translation():
 
         if response.choices and response.choices[0].message.content:
             raw_content = response.choices[0].message.content.strip()
-            # Clean up potential thinking process output
-            generated_text = clean_gemini_response(raw_content)
+            # Clean up potential thinking process output, then drop a repeated translation
+            generated_text = drop_repeated_translation(clean_gemini_response(raw_content))
 
             return jsonify({"success": True, "translation": generated_text})
         else:
