@@ -368,6 +368,34 @@ class TestQuizScriptPrefetch:
         assert "currentMode !== 'quiz'" in body
         assert "sessionAnswered + 1 >= sessionLimit" in body
 
+    @staticmethod
+    def _function(source, name):
+        return source.split(f"function {name}")[1].split("\n}\n")[0]
+
+    def test_flashcard_mode_fetches_the_first_quiz_question_for_the_toggle(self, source):
+        body = self._function(source, "prefetchToggleQuestion")
+        assert "currentMode !== 'flashcard'" in body
+        assert "sessionAnswered >= sessionLimit" in body
+        assert "nextWordUrl('quiz')" in body
+        # Fetched once per category and filter, not on every flashcard click
+        assert "prefetchedQuestion.url === url) return" in body
+        assert ".catch(() => null)" in body
+        assert "prefetchToggleQuestion();" in self._function(source, "loadNextWord")
+
+    def test_a_flashcard_load_keeps_the_question_waiting_for_the_toggle(self, source):
+        # Only a question that is used is cleared; the old unconditional reset
+        # would throw the toggle's question away on every flashcard click
+        body = self._function(source, "loadNextWord")
+        assert "if (early) prefetchedQuestion = null;" in body
+        assert "\n        prefetchedQuestion = null;" not in body
+
+    def test_returning_to_the_tab_drops_a_question_fetched_ahead(self, source):
+        # The word may have been edited in another tab (Edit Word) meanwhile
+        assert "addEventListener('visibilitychange', dropQuestionFetchedAhead)" in source
+        body = self._function(source, "dropQuestionFetchedAhead")
+        assert "prefetchedQuestion = null;" in body
+        assert "prefetchToggleQuestion();" in body
+
     def test_a_failed_prefetch_is_never_shown_as_an_error(self, source):
         # A network failure, a 500 or a 503 from Gemini in the background request
         # must fall back to a fresh request when Next is clicked
