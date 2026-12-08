@@ -9,8 +9,10 @@ let quizChartInstance = null;
 // Session length from the Settings page: 0 = no limit (the behaviour before it existed)
 let sessionLimit = 0;
 let sessionAnswered = 0;
-// The next multiple-choice question, fetched while the current one is answered:
-// {url, result} where result is a promise of {status, data}, or null if it failed
+// A multiple-choice question fetched ahead: the next one while the current one
+// is answered, or, in flashcard mode, the first one for when the toggle is
+// switched. {url, result} where result is a promise of {status, data}, or null
+// if it failed
 let prefetchedQuestion = null;
 
 // DOM Elements
@@ -127,6 +129,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         loadNextWord();
     });
 
+    document.addEventListener('visibilitychange', dropQuestionFetchedAhead);
+
     // Category change listener
     categorySelect.addEventListener('change', () => {
         loadNextWord();
@@ -195,11 +199,11 @@ function showSessionDone() {
     quizSessionDone.style.display = 'block';
 }
 
-/** URL of the request for the next word, from the current category, filter and mode */
-function nextWordUrl() {
+/** URL of the request for the next word, from the current category and filter and the given mode */
+function nextWordUrl(mode = currentMode) {
     const category = categorySelect.value;
     const filter = quizFilterSelect ? quizFilterSelect.value : 'none';
-    return `/api/quiz/next-word?category=${encodeURIComponent(category)}&mode=${currentMode}&filter=${filter}`;
+    return `/api/quiz/next-word?category=${encodeURIComponent(category)}&mode=${mode}&filter=${filter}`;
 }
 
 /** Fetch one question: {status, data} */
@@ -223,6 +227,35 @@ function prefetchNextQuestion(url) {
 }
 
 /**
+ * Flashcard mode: fetch the first multiple-choice question for the current
+ * category and filter in the background, so switching the toggle shows it at
+ * once instead of waiting about a second for Gemini. Called on every flashcard
+ * load; it fetches again only when the category or filter changed. Not done
+ * once the session is finished.
+ */
+function prefetchToggleQuestion() {
+    if (currentMode !== 'flashcard') return;
+    if (sessionLimit > 0 && sessionAnswered >= sessionLimit) return;
+    const url = nextWordUrl('quiz');
+    if (prefetchedQuestion && prefetchedQuestion.url === url) return;
+    // A failed prefetch is not an error: the question is requested again on the switch
+    const result = fetchQuestion(url).catch(() => null);
+    prefetchedQuestion = { url, result };
+}
+
+/**
+ * Coming back to this tab (for example after Edit Word): a question fetched
+ * ahead may show a meaning changed meanwhile, so it is dropped. In flashcard
+ * mode a fresh one is fetched for the toggle; in multiple-choice mode the
+ * next question is fetched again when Next is clicked.
+ */
+function dropQuestionFetchedAhead() {
+    if (document.visibilityState !== 'visible' || !prefetchedQuestion) return;
+    prefetchedQuestion = null;
+    prefetchToggleQuestion();
+}
+
+/**
  * Load the next word for review
  */
 async function loadNextWord() {
@@ -238,7 +271,10 @@ async function loadNextWord() {
         // Use the question fetched in the background while the last one was
         // being answered, if the category, filter and mode are unchanged.
         const early = prefetchedQuestion && prefetchedQuestion.url === url ? prefetchedQuestion.result : null;
-        prefetchedQuestion = null;
+        // A question for another URL is kept: in flashcard mode it is the one
+        // waiting for the toggle, and a flashcard click must not throw it away.
+        if (early) prefetchedQuestion = null;
+        prefetchToggleQuestion();
         let result = early ? await early : null;
         // A prefetch that failed (network error, 500, 503 from Gemini) is not
         // shown as an error: ask again, as every Next click did before prefetching.
