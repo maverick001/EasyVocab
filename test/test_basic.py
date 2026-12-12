@@ -1290,7 +1290,7 @@ class TestMonitoring:
         class FakeCompletions:
             def create(self, **kwargs):
                 calls.append(kwargs)
-                message = type('Message', (), {'content': 'fake reply'})()
+                message = type('Message', (), {'content': 'fake apple reply'})()
                 return type('Response', (), {'choices': [type('Choice', (), {'message': message})()]})()
 
         class FakeClient:
@@ -1305,7 +1305,7 @@ class TestMonitoring:
             sess['logged_in'] = True
         response = client.post(route, json={'word': 'apple'})
         assert response.status_code == 200
-        assert response.get_json()[field] == 'fake reply'
+        assert response.get_json()[field] == 'fake apple reply'
         assert len(calls) == 1
         assert set(calls[0]) == {'model', 'messages', 'temperature', 'reasoning_effort'}
 
@@ -1320,7 +1320,7 @@ class TestGeminiClientReuse:
 
         class FakeCompletions:
             def create(self, **kwargs):
-                message = type('Message', (), {'content': 'fake reply'})()
+                message = type('Message', (), {'content': 'fake apple reply'})()
                 return type('Response', (), {'choices': [type('Choice', (), {'message': message})()]})()
 
         class FakeClient:
@@ -1844,6 +1844,9 @@ class TestModelSpecificSamplePrompt:
         prompt = build_sample_prompt('gemini-3.5-flash-lite', 'brunt')
         assert 'noun or noun phrase' in prompt
         assert 'explains what it is' in prompt
+        # The word itself is required, for nouns too
+        assert 'MUST contain "brunt" itself' in prompt
+        assert 'nouns included' in prompt
 
     def test_hydrogen_gets_plain_prompt_without_noun_rule(self):
         from utils.sample_prompts import build_sample_prompt
@@ -1868,7 +1871,7 @@ class TestModelSpecificSamplePrompt:
         sent = []
 
         class FakeMessage:
-            content = 'A sentence.'
+            content = 'A sentence with brunt.'
 
         class FakeChoice:
             message = FakeMessage()

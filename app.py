@@ -36,8 +36,9 @@ from utils.settings import (
     validate_settings,
     zero_fill_history,
 )
-from utils.sample_prompts import build_sample_prompt
+from utils.sample_prompts import build_sample_prompt, build_retry_prompt
 from utils.quiz_options import EXTRA_OPTIONS, build_options_prompt, parse_options_reply
+from utils.word_match import sentence_uses_word
 from utils.word_types import parse_word_types
 from utils.monitoring import (
     init_sentry,
@@ -3006,6 +3007,10 @@ def create_gemini_completion(client, model, prompt, trace_name, effort=_CONFIGUR
     return client.chat.completions.create(**kwargs)
 
 
+# Gemini is asked this many times for a sentence that contains the word.
+SAMPLE_SENTENCE_ATTEMPTS = 3
+
+
 @app.route("/api/generate-sample", methods=["POST"])
 def generate_sample_sentence():
     """
@@ -3017,7 +3022,9 @@ def generate_sample_sentence():
         }
 
     Returns:
-        JSON response with generated sentence
+        JSON response with generated sentence. A sentence without the word is
+        never returned: Gemini is asked again, and after
+        SAMPLE_SENTENCE_ATTEMPTS misses the response is a 502 error.
     """
     try:
         data = request.get_json()
@@ -3048,19 +3055,27 @@ def generate_sample_sentence():
         # write a plain sentence (see utils/sample_prompts.py)
         prompt = build_sample_prompt(model, word)
 
-        # Call Gemini API via OpenAI SDK
-        response = create_gemini_completion(client, model, prompt, "generate-sample")
-
-        if response.choices and response.choices[0].message.content:
-            raw_content = response.choices[0].message.content.strip()
+        rejected = ""
+        attempt_prompt = prompt
+        for _ in range(SAMPLE_SENTENCE_ATTEMPTS):
+            # Call Gemini API via OpenAI SDK
+            response = create_gemini_completion(client, model, attempt_prompt, "generate-sample")
+            content = response.choices[0].message.content if response.choices else None
             # Clean up potential thinking process output
-            generated_sentence = clean_gemini_response(raw_content)
+            sentence = clean_gemini_response((content or "").strip())
 
-            return jsonify({"success": True, "sentence": generated_sentence})
-        else:
-            return jsonify(
-                {"success": False, "error": "Gemini returned empty response"}
-            ), 500
+            if sentence_uses_word(sentence, word):
+                return jsonify({"success": True, "sentence": sentence})
+            if sentence:
+                rejected = sentence
+                attempt_prompt = build_retry_prompt(prompt, word, sentence)
+
+        error = (
+            f'Gemini did not use "{word}" in its sentence. Please click Generate again.'
+            if rejected
+            else "Gemini returned empty response"
+        )
+        return jsonify({"success": False, "error": error}), 502
 
     except Exception as e:
         report_api_error(e)
