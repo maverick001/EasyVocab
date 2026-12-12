@@ -2,6 +2,8 @@
 
 
 ## [Unreleased]
+### Changed
+- **More Varied Sample Sentences**: Generate now shows Gemini the sample sentences a word already has and asks for a different situation and sentence structure, so clicking it again no longer gives near-copies. The first sentence for a word works as before.
 
 
 ## [5.2] - 2026-12-12
