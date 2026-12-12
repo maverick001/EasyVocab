@@ -20,7 +20,6 @@ import mysql.connector
 from mysql.connector import pooling
 import os
 import requests
-from concurrent.futures import ThreadPoolExecutor, as_completed
 import platform
 from config import Config
 from utils import parse_and_import_xml, XMLParserError
@@ -3008,48 +3007,8 @@ def create_gemini_completion(client, model, prompt, trace_name, effort=_CONFIGUR
     return client.chat.completions.create(**kwargs)
 
 
-# Gemini sometimes describes a word without using it, so a sentence is asked for
-# twice at once: one bad reply then costs no extra waiting. If neither has the
-# word, one more pair is sent.
-SAMPLE_PARALLEL_REQUESTS = 2
-SAMPLE_SENTENCE_ROUNDS = 2
-
-
-def request_sample_sentence(client, model, prompt, word):
-    """
-    Send the same prompt SAMPLE_PARALLEL_REQUESTS times at once and take the
-    first reply that uses the word, without waiting for the others.
-
-    Returns (sentence, rejected): the sentence, or "" with a rejected sentence
-    ("" if every reply was empty). A failed request is ignored if another one
-    answers; when all of them fail, the first error is raised.
-    """
-
-    def ask():
-        response = create_gemini_completion(client, model, prompt, "generate-sample")
-        content = response.choices[0].message.content if response.choices else None
-        # Clean up potential thinking process output
-        return clean_gemini_response((content or "").strip())
-
-    pool = ThreadPoolExecutor(max_workers=SAMPLE_PARALLEL_REQUESTS)
-    try:
-        requests_sent = [pool.submit(ask) for _ in range(SAMPLE_PARALLEL_REQUESTS)]
-        rejected, errors = "", []
-        for done in as_completed(requests_sent):
-            try:
-                sentence = done.result()
-            except Exception as e:
-                errors.append(e)
-                continue
-            if sentence_uses_word(sentence, word):
-                return sentence, ""
-            rejected = sentence or rejected
-        if len(errors) == len(requests_sent):
-            raise errors[0]
-        return "", rejected
-    finally:
-        # Do not wait for a slower request whose answer is no longer needed
-        pool.shutdown(wait=False)
+# Gemini is asked this many times for a sentence that contains the word.
+SAMPLE_SENTENCE_ATTEMPTS = 3
 
 
 @app.route("/api/generate-sample", methods=["POST"])
@@ -3064,8 +3023,8 @@ def generate_sample_sentence():
 
     Returns:
         JSON response with generated sentence. A sentence without the word is
-        never returned (see request_sample_sentence): if SAMPLE_SENTENCE_ROUNDS
-        rounds all miss, the response is a 502 error.
+        never returned: Gemini is asked again, and after
+        SAMPLE_SENTENCE_ATTEMPTS misses the response is a 502 error.
     """
     try:
         data = request.get_json()
@@ -3097,14 +3056,19 @@ def generate_sample_sentence():
         prompt = build_sample_prompt(model, word)
 
         rejected = ""
-        round_prompt = prompt
-        for _ in range(SAMPLE_SENTENCE_ROUNDS):
-            sentence, missed = request_sample_sentence(client, model, round_prompt, word)
-            if sentence:
+        attempt_prompt = prompt
+        for _ in range(SAMPLE_SENTENCE_ATTEMPTS):
+            # Call Gemini API via OpenAI SDK
+            response = create_gemini_completion(client, model, attempt_prompt, "generate-sample")
+            content = response.choices[0].message.content if response.choices else None
+            # Clean up potential thinking process output
+            sentence = clean_gemini_response((content or "").strip())
+
+            if sentence_uses_word(sentence, word):
                 return jsonify({"success": True, "sentence": sentence})
-            if missed:
-                rejected = missed
-                round_prompt = build_retry_prompt(prompt, word, missed)
+            if sentence:
+                rejected = sentence
+                attempt_prompt = build_retry_prompt(prompt, word, sentence)
 
         error = (
             f'Gemini did not use "{word}" in its sentence. Please click Generate again.'

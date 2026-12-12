@@ -12,7 +12,6 @@ Test Coverage:
 
 import pytest
 import os
-import time
 import sys
 from datetime import date
 
@@ -1307,12 +1306,7 @@ class TestMonitoring:
         response = client.post(route, json={'word': 'apple'})
         assert response.status_code == 200
         assert response.get_json()[field] == 'fake apple reply'
-        # A sample sentence is asked for twice at once; the second may lag behind
-        expected_calls = 2 if field == 'sentence' else 1
-        deadline = time.time() + 5
-        while len(calls) < expected_calls and time.time() < deadline:
-            time.sleep(0.01)
-        assert len(calls) == expected_calls
+        assert len(calls) == 1
         assert set(calls[0]) == {'model', 'messages', 'temperature', 'reasoning_effort'}
 
 
@@ -1871,7 +1865,7 @@ class TestModelSpecificSamplePrompt:
     def test_generate_sample_route_uses_model_specific_prompt(self, monkeypatch):
         """The route sends the noun-aware prompt for flash-lite and the plain one for hydrogen"""
         import app as app_module
-        sent = {}
+        sent = []
 
         class FakeMessage:
             content = 'A sentence with brunt.'
@@ -1883,7 +1877,7 @@ class TestModelSpecificSamplePrompt:
             choices = [FakeChoice()]
 
         def fake_completion(client, model, prompt, trace_name):
-            sent[model] = prompt
+            sent.append((model, prompt))
             return FakeResponse()
 
         monkeypatch.setattr(app_module, 'create_gemini_completion', fake_completion)
@@ -1894,8 +1888,8 @@ class TestModelSpecificSamplePrompt:
         for model in ('gemini-3.5-flash-lite', 'gemini-4-hydrogen'):
             response = client.post('/api/generate-sample', json={'word': 'brunt', 'model': model})
             assert response.status_code == 200
-        assert 'noun or noun phrase' in sent['gemini-3.5-flash-lite']
-        assert 'noun' not in sent['gemini-4-hydrogen'].lower()
+        assert 'noun or noun phrase' in sent[0][1]
+        assert 'noun' not in sent[1][1].lower()
 
     def test_config_default_model_is_flash_lite(self):
         import importlib

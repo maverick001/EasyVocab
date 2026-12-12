@@ -1,6 +1,4 @@
 """A generated sample sentence must contain the word it is meant to show."""
-import threading
-
 import pytest
 
 import app as module
@@ -69,38 +67,25 @@ def test_rejects_a_sentence_without_the_word(word, sentence):
 
 def reply(text):
     message = type('Message', (), {'content': text})()
-    return type('Response', (), {'choices': [type('Choice', (), {'message': message})()]})
+    return type('Response', (), {'choices': [type('Choice', (), {'message': message})()]})()
 
 
 @pytest.fixture
 def generate(monkeypatch):
-    """
-    POST /api/generate-sample with Gemini answering the given replies, one per
-    request in the order the requests arrive. A reply may be an exception to
-    raise, or a function to call for the text.
-    """
+    """POST /api/generate-sample with Gemini answering the given replies in turn."""
     prompts = []
-    lock = threading.Lock()
-    queue = []
-
-    def fake_completion(client, model, prompt, trace_name):
-        with lock:
-            prompts.append(prompt)
-            next_reply = queue.pop(0)
-        if callable(next_reply):
-            next_reply = next_reply()
-        if isinstance(next_reply, Exception):
-            raise next_reply
-        return reply(next_reply)
-
-    monkeypatch.setattr(module, 'create_gemini_completion', fake_completion)
-    monkeypatch.setattr(module, 'report_api_error', lambda error: None)
-    monkeypatch.setattr(module, 'OpenAI', lambda **kw: object())
-    monkeypatch.setitem(module.app.config, 'TESTING', True)
-    monkeypatch.setitem(module.app.config, 'GEMINI_API_KEY', 'test-key')
 
     def run(*replies):
-        queue.extend(replies)
+        queue = list(replies)
+
+        def fake_completion(client, model, prompt, trace_name):
+            prompts.append(prompt)
+            return reply(queue.pop(0))
+
+        monkeypatch.setattr(module, 'create_gemini_completion', fake_completion)
+        monkeypatch.setattr(module, 'OpenAI', lambda **kw: object())
+        monkeypatch.setitem(module.app.config, 'TESTING', True)
+        monkeypatch.setitem(module.app.config, 'GEMINI_API_KEY', 'test-key')
         client = module.app.test_client()
         with client.session_transaction() as sess:
             sess['logged_in'] = True
@@ -110,69 +95,30 @@ def generate(monkeypatch):
     return run
 
 
-def test_sends_two_requests_at_the_same_time(generate):
-    # Each request waits for the other, so this only passes if both are in flight
-    both = threading.Barrier(2, timeout=5)
-
-    def meet():
-        both.wait()
-        return GOOD
-
-    assert generate(meet, meet).get_json() == {'success': True, 'sentence': GOOD}
-
-
-def test_does_not_wait_for_the_slower_request(generate):
-    release = threading.Event()
-    finished = threading.Event()
-
-    def slow():
-        release.wait(timeout=5)
-        finished.set()
-        return GOOD
-
-    response = generate(slow, GOOD)
-    assert response.get_json() == {'success': True, 'sentence': GOOD}
-    assert not finished.is_set()
-    release.set()
-
-
-def test_one_miss_costs_no_extra_round(generate):
+def test_retries_until_the_sentence_has_the_word(generate):
     response = generate(MISSING, GOOD)
     assert response.get_json() == {'success': True, 'sentence': GOOD}
     assert len(generate.prompts) == 2
-    assert generate.prompts[0] == generate.prompts[1]
-
-
-def test_a_second_pair_is_sent_when_both_miss(generate):
-    response = generate(MISSING, MISSING, GOOD, GOOD)
-    assert response.get_json() == {'success': True, 'sentence': GOOD}
     # The retry tells Gemini what was wrong with its last sentence
-    assert MISSING in generate.prompts[2]
+    assert MISSING in generate.prompts[1]
 
 
-def test_gives_an_error_and_no_sentence_after_two_pairs_miss(generate):
-    response = generate(MISSING, MISSING, MISSING, MISSING)
+def test_a_good_first_reply_is_not_retried(generate):
+    assert generate(GOOD).status_code == 200
+    assert len(generate.prompts) == 1
+
+
+def test_gives_an_error_and_no_sentence_after_three_misses(generate):
+    response = generate(MISSING, MISSING, MISSING)
     body = response.get_json()
     assert response.status_code == 502
     assert body['success'] is False
     assert 'sentence' not in body
     assert '"populist"' in body['error']
-    assert len(generate.prompts) == 4
+    assert len(generate.prompts) == 3
 
 
 def test_empty_replies_are_retried_then_reported(generate):
-    response = generate('', '', '', '')
+    response = generate('', '', '')
     assert response.status_code == 502
     assert response.get_json()['error'] == 'Gemini returned empty response'
-
-
-def test_one_failed_request_is_covered_by_the_other(generate):
-    response = generate(RuntimeError('rate limited'), GOOD)
-    assert response.get_json() == {'success': True, 'sentence': GOOD}
-
-
-def test_both_requests_failing_is_reported_at_once(generate):
-    response = generate(RuntimeError('rate limited'), RuntimeError('rate limited'))
-    assert response.status_code == 500
-    assert response.get_json() == {'success': False, 'error': 'rate limited'}
-    assert len(generate.prompts) == 2
