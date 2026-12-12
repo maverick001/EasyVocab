@@ -2,6 +2,10 @@
 
 
 ## [Unreleased]
+
+
+## [5.2] - 2026-12-12
+*Faster AI generation and sentences that use the word*
 ### Changed
 - **Faster Default AI Model**: Generate (translation, Chinese to English and sample sentence, and the auto-fill for a new word) now uses Gemini-3.5-Flash-Lite by default instead of Gemini-4-Hydrogen. In a test on 25 saved words, translations came back in about 0.8 s instead of 2.4 s and sample sentences in about 1.8 s instead of 2.3 s. Flash-Lite now writes the sentences that explain what a noun is, and Gemini-4-Hydrogen, still in both dropdowns, writes the plain IELTS-level sentence. When both suggested translations are the same ("瀑布，瀑布"), only one is shown.
 - **Example Sentence With The Translation**: when you add an English word from an empty search, the app now generates one example sentence at the same time as the 2 Chinese translations, so the Sample Sentence box is filled in too. If one of the two fails, the other is kept and the message says which failed. Chinese and other non-English words are unchanged.
