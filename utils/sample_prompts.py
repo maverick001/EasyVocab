@@ -31,6 +31,17 @@ Rules:
 PLAIN_IELTS_PROMPT = """Create a natural English sentence that uses the EXACT word or phrase "{word}" (including all words as shown). You must use "{word}" exactly as written, not variations or partial matches. Write at IELTS level (about band 6-7, CEFR B2): clear and natural, a little more developed than everyday basics, but with no obscure vocabulary. Use a single sentence of about 15 to 25 words. Show the word used naturally in context; do not define it. Only output the sentence, nothing else."""
 
 
+RETRY_NOTE = """
+
+Your last answer was: {sentence}
+It was rejected because it does not contain "{word}". Write a different sentence that contains "{word}"."""
+
+
+def build_retry_prompt(prompt, word, sentence):
+    """The prompt again, saying why the last sentence was rejected."""
+    return prompt + RETRY_NOTE.replace("{word}", word).replace("{sentence}", sentence)
+
+
 def build_sample_prompt(model, word):
     """
     Build the example-sentence prompt for a model and a word.

@@ -1290,7 +1290,7 @@ class TestMonitoring:
         class FakeCompletions:
             def create(self, **kwargs):
                 calls.append(kwargs)
-                message = type('Message', (), {'content': 'fake reply'})()
+                message = type('Message', (), {'content': 'fake apple reply'})()
                 return type('Response', (), {'choices': [type('Choice', (), {'message': message})()]})()
 
         class FakeClient:
@@ -1305,7 +1305,7 @@ class TestMonitoring:
             sess['logged_in'] = True
         response = client.post(route, json={'word': 'apple'})
         assert response.status_code == 200
-        assert response.get_json()[field] == 'fake reply'
+        assert response.get_json()[field] == 'fake apple reply'
         assert len(calls) == 1
         assert set(calls[0]) == {'model', 'messages', 'temperature', 'reasoning_effort'}
 
@@ -1320,7 +1320,7 @@ class TestGeminiClientReuse:
 
         class FakeCompletions:
             def create(self, **kwargs):
-                message = type('Message', (), {'content': 'fake reply'})()
+                message = type('Message', (), {'content': 'fake apple reply'})()
                 return type('Response', (), {'choices': [type('Choice', (), {'message': message})()]})()
 
         class FakeClient:
@@ -1868,7 +1868,7 @@ class TestModelSpecificSamplePrompt:
         sent = []
 
         class FakeMessage:
-            content = 'A sentence.'
+            content = 'A sentence with brunt.'
 
         class FakeChoice:
             message = FakeMessage()
