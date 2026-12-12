@@ -1844,6 +1844,9 @@ class TestModelSpecificSamplePrompt:
         prompt = build_sample_prompt('gemini-3.5-flash-lite', 'brunt')
         assert 'noun or noun phrase' in prompt
         assert 'explains what it is' in prompt
+        # The word itself is required, for nouns too
+        assert 'MUST contain "brunt" itself' in prompt
+        assert 'nouns included' in prompt
 
     def test_hydrogen_gets_plain_prompt_without_noun_rule(self):
         from utils.sample_prompts import build_sample_prompt
