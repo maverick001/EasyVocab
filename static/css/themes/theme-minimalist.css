@@ -269,9 +269,8 @@ body.dark-mode .app-title {
     text-shadow: 0 3px 0 var(--sun);
 }
 
-/* Mint, so the word stands apart from the yellow and leaf-green badges */
 body.dark-mode .word-display {
-    color: #8CF5C2;
+    color: var(--leaf);
     text-shadow: 0 3px 0 var(--ink);
 }
 
@@ -903,7 +902,6 @@ body.dark-mode .quiz-word {
 }
 
 body.dark-mode .quiz-word {
-    color: #8CF5C2;
     text-shadow: 0 3px 0 var(--ink);
 }
 
