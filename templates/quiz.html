@@ -156,8 +156,8 @@
         </div>
     </div>
 
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chart.js 4.6.4, our own copy so no outside script runs here -->
+    <script src="{{ url_for('static', filename='js/vendor/chart.umd.min.js') }}"></script>
 
     <script src="{{ url_for('static', filename='js/quiz.js') }}"></script>
 </body>

@@ -81,7 +81,7 @@ The scripts use the database name `bkdict_db`; edit the `CREATE DATABASE` and `U
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Your MySQL details (locally: `localhost`, `3306`, your user, `bkdict_db`) |
 | `DB_SSL_CA` | Optional. Your database's CA certificate (file path, or base64), so the app checks it is talking to the real server |
 | `SECRET_KEY` | A long random string: `python -c "import secrets; print(secrets.token_hex(32))"` |
-| `SITE_PASSWORD` | The login password. An empty value turns the login off |
+| `SITE_PASSWORD` | The login password. An empty value turns the login off on your own computer; on Vercel the app will not start without it |
 | `GOOGLE_API_KEY` | Your Gemini key (AI buttons only) |
 
 > Replace every placeholder in `.env`, such as `your-site-password-here`, or it becomes your real value. `.env` is ignored by Git; never put real values in `.env.example`.

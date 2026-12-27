@@ -90,12 +90,69 @@ class TestLoginSession:
 
     @pytest.mark.parametrize('vercel, secure', [('1', 'True'), ('', 'False')])
     def test_cookie_is_https_only_on_vercel(self, vercel, secure):
-        env = dict(os.environ, VERCEL=vercel, SECRET_KEY='a-real-key')
+        env = dict(os.environ, VERCEL=vercel, SECRET_KEY='a-real-key',
+                   SITE_PASSWORD='a-password')
         result = subprocess.run(
             [sys.executable, '-c', 'from config import Config; print(Config.SESSION_COOKIE_SECURE)'],
             cwd=ROOT, env=env, capture_output=True, text=True, check=True,
         )
         assert result.stdout.strip() == secure
+
+
+class TestSitePassword:
+    """A missing password must not switch the login off on Vercel"""
+
+    @pytest.mark.parametrize('environ', [
+        {'VERCEL': '1'},
+        {'VERCEL': '1', 'SITE_PASSWORD': ''},
+    ])
+    def test_missing_password_is_refused_on_vercel(self, environ):
+        from config import resolve_site_password
+        with pytest.raises(RuntimeError, match='SITE_PASSWORD'):
+            resolve_site_password(environ)
+
+    def test_password_is_used_on_vercel(self):
+        from config import resolve_site_password
+        assert resolve_site_password({'VERCEL': '1', 'SITE_PASSWORD': ' pass '}) == ' pass '
+
+    def test_local_run_may_go_without_a_password(self):
+        from config import resolve_site_password
+        assert resolve_site_password({}) is None
+
+    def test_app_does_not_start_on_vercel_without_a_password(self):
+        env = dict(os.environ, VERCEL='1', SECRET_KEY='a-real-key', SITE_PASSWORD='')
+        result = subprocess.run(
+            [sys.executable, '-c', 'import config'],
+            cwd=ROOT, env=env, capture_output=True, text=True,
+        )
+        assert result.returncode != 0
+        assert 'SITE_PASSWORD' in result.stderr
+
+
+class TestPageScripts:
+    """Scripts on logged-in pages come from the app and cannot be injected into"""
+
+    def test_escaped_text_is_safe_inside_attributes(self):
+        body = re.search(r'function escapeHTML\(text\) \{.*?\n\}',
+                         read_source('static', 'js', 'app.js'), re.S).group(0)
+        assert """.replace(/"/g, '&quot;')""" in body
+        assert """.replace(/'/g, '&#39;')""" in body
+
+    def test_no_page_loads_a_script_from_another_site(self):
+        folder = os.path.join(ROOT, 'templates')
+        for name in os.listdir(folder):
+            outside = re.findall(r'<script[^>]*\ssrc="(?:https?:)?//[^"]*"',
+                                 read_source('templates', name))
+            assert outside == [], name
+
+    def test_quiz_page_serves_our_copy_of_chart_js(self, open_client):
+        page = open_client.get('/quiz').get_data(as_text=True)
+        url = re.search(r'/static/js/vendor/chart\.umd\.min\.js\?v=\w+', page).group(0)
+        response = open_client.get(url)
+        assert response.status_code == 200
+        assert b'Chart.js v4.6.4' in response.data[:200]
+        assert 'immutable' in response.headers['Cache-Control']
+        response.close()
 
 
 class TestSecretKey:
