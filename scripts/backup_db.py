@@ -27,7 +27,7 @@ import mysql.connector
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from config import Config  # noqa: E402  (loads .env)
+from config import Config  # noqa: E402  (loads .env), db_ssl_args
 
 BACKUP_DIR = os.path.join(ROOT, "backups")
 
@@ -176,6 +176,7 @@ def backup_db():
             user=Config.DB_USER,
             password=Config.DB_PASSWORD,
             database=Config.DB_NAME,
+            **db_ssl_args(Config.DB_SSL_CA),
         )
         cursor = conn.cursor(dictionary=True)
 

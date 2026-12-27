@@ -14,6 +14,7 @@
 - **Edit In Vocabulary Uses The Same Tab**: the quiz's Edit in Vocabulary button now opens the word in the tab you are in instead of a new one, so Quiz Me there brings you back to your quiz.
 - **Quicker Add After A Search**: when a search finds nothing, the translation and example sentence now start generating straight away, so the Add Word card has them sooner. Each such search uses Gemini, even if you don't add the word.
 ### Security
+- **Limited Database Login**: the app can now work with a database user that may only read and edit its own data, and it checks the database server's certificate when you give it one. The live site uses both, so a leaked password or a bug can no longer drop tables or reach another app's data.
 - **Safer Login**: the login cookie is no longer sent with requests that other websites start, and on the live site it travels over https only. Changing the site password now logs out every device. You need to log in once more after this update.
 - **Debugger Off On Local Runs**: running the app on your own computer no longer offers the in-browser debugger, which could run code on that computer for anyone on the network who got past its PIN. Auto-reload and phone access work as before; the live site is not affected.
 - **Safer Packages**: upgraded the packages that open uploaded images (Pillow), run the web server (Flask, Werkzeug), talk to the database (MySQL connector) and read settings (python-dotenv), because the old versions had known security flaws. The app works as before.
