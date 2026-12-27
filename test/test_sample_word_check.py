@@ -1,5 +1,6 @@
 """A generated sample sentence must contain the word it is meant to show."""
 import pytest
+from conftest import log_in
 
 import app as module
 from utils.sample_prompts import build_sample_prompt
@@ -89,7 +90,7 @@ def generate(monkeypatch):
         monkeypatch.setitem(module.app.config, 'GEMINI_API_KEY', 'test-key')
         client = module.app.test_client()
         with client.session_transaction() as sess:
-            sess['logged_in'] = True
+            log_in(sess)
         return client.post('/api/generate-sample', json={'word': 'populist', **extra})
 
     run.prompts = prompts

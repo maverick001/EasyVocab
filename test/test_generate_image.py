@@ -11,6 +11,7 @@ import subprocess
 os.environ.setdefault('SKIP_DB', 'true')
 
 import pytest
+from conftest import log_in
 from PIL import Image
 
 import app as module
@@ -127,7 +128,7 @@ def generate(monkeypatch):
         monkeypatch.setitem(module.app.config, 'GEMINI_API_KEY', key)
         client = module.app.test_client()
         with client.session_transaction() as sess:
-            sess['logged_in'] = True
+            log_in(sess)
         return client.post('/api/generate-image',
                            json={'word': 'waterfall', 'translation': '瀑布'} if payload is None else payload)
 

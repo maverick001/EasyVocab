@@ -66,6 +66,7 @@ from datetime import datetime, date, timedelta, timezone
 from PIL import Image
 import io
 import hashlib
+import hmac
 import sys
 import threading
 import time
@@ -220,6 +221,26 @@ def add_header(response):
 # ============================================
 
 
+def password_fingerprint():
+    """
+    What a session stores to show that its holder knew the current password.
+
+    Keyed with SECRET_KEY, so the cookie (signed, but readable) gives nothing
+    away about the password. Changing SITE_PASSWORD changes this value, which
+    logs out every existing session.
+    """
+    return hmac.new(
+        app.secret_key.encode(),
+        (app.config.get("SITE_PASSWORD") or "").encode(),
+        hashlib.sha256,
+    ).hexdigest()
+
+
+def is_logged_in():
+    """True when this session logged in with the current password"""
+    return hmac.compare_digest(session.get("auth", ""), password_fingerprint())
+
+
 def login_required(f):
     """Decorator to require login for protected routes"""
 
@@ -229,7 +250,7 @@ def login_required(f):
         if not app.config.get("SITE_PASSWORD"):
             return f(*args, **kwargs)
         # Check if user is logged in
-        if not session.get("logged_in"):
+        if not is_logged_in():
             return redirect(url_for("login"))
         return f(*args, **kwargs)
 
@@ -253,7 +274,7 @@ def require_login_for_api():
     if not request.path.startswith("/api/"):
         return None
     # Same rule as login_required: no password configured means open access
-    if not app.config.get("SITE_PASSWORD") or session.get("logged_in"):
+    if not app.config.get("SITE_PASSWORD") or is_logged_in():
         return None
     return jsonify(
         {
@@ -272,14 +293,14 @@ def login():
         return redirect(url_for("index"))
 
     # If already logged in, redirect to main app
-    if session.get("logged_in"):
+    if is_logged_in():
         return redirect(url_for("index"))
 
     error = None
     if request.method == "POST":
         password = request.form.get("password", "")
         if password == app.config["SITE_PASSWORD"]:
-            session["logged_in"] = True
+            session["auth"] = password_fingerprint()
             return redirect(url_for("index"))
         else:
             error = "Incorrect password. Please try again."
@@ -290,7 +311,7 @@ def login():
 @app.route("/logout")
 def logout():
     """Logout - clear session and redirect to login"""
-    session.pop("logged_in", None)
+    session.pop("auth", None)
     return redirect(url_for("login"))
 
 

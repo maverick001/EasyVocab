@@ -11,6 +11,7 @@ import sys
 import threading
 
 import pytest
+from conftest import log_in
 from mysql.connector.errors import PoolError
 
 import app as app_module
@@ -80,7 +81,7 @@ class TestOpenAILoading:
         monkeypatch.setattr(app_module, 'get_db_connection', Connection)
         client = app_module.app.test_client()
         with client.session_transaction() as sess:
-            sess['logged_in'] = True
+            log_in(sess)
         response = client.get('/api/categories')
         assert response.get_json() == {'success': True, 'categories': []}
         response.close()

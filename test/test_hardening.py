@@ -2,6 +2,7 @@
 Tests for the hardening changes (no database required):
 
 - SECRET_KEY must be real on Vercel
+- the login cookie is SameSite (and Secure on Vercel); a new password logs out
 - static files are cacheable through versioned URLs
 - Sentry traces half of the requests by default
 - routes that answer with a JSON 500 report the exception
@@ -14,6 +15,7 @@ import datetime
 import decimal
 import os
 import re
+import subprocess
 import sys
 
 import pytest
@@ -36,6 +38,63 @@ def open_client(monkeypatch):
     monkeypatch.setitem(app_module.app.config, 'TESTING', True)
     monkeypatch.setitem(app_module.app.config, 'SITE_PASSWORD', None)
     return app_module.app.test_client()
+
+
+class TestLoginSession:
+    """The login cookie is restricted and stops working when the password changes"""
+
+    @pytest.fixture
+    def password_client(self, monkeypatch):
+        import app as app_module
+        monkeypatch.setitem(app_module.app.config, 'TESTING', True)
+        monkeypatch.setitem(app_module.app.config, 'SITE_PASSWORD', 'old-password')
+        app_module.limiter.reset()
+        return app_module.app.test_client()
+
+    def log_in(self, client):
+        return client.post('/login', data={'password': 'old-password'})
+
+    def test_login_opens_the_pages_with_a_restricted_cookie(self, password_client):
+        cookie = self.log_in(password_client).headers['Set-Cookie']
+        assert 'SameSite=Lax' in cookie
+        assert 'HttpOnly' in cookie
+        assert 'old-password' not in cookie
+        assert password_client.get('/').status_code == 200
+
+    def test_changing_the_password_logs_out(self, password_client, monkeypatch):
+        import app as app_module
+        self.log_in(password_client)
+        monkeypatch.setitem(app_module.app.config, 'SITE_PASSWORD', 'new-password')
+        assert password_client.get('/').status_code == 302
+        assert password_client.get('/api/categories').status_code == 401
+        assert password_client.get('/login').status_code == 200
+
+    def test_cookie_from_before_this_change_is_refused(self, password_client):
+        with password_client.session_transaction() as sess:
+            sess['logged_in'] = True
+        assert password_client.get('/api/categories').status_code == 401
+
+    def test_logout_ends_the_session(self, password_client):
+        self.log_in(password_client)
+        password_client.get('/logout')
+        assert password_client.get('/').status_code == 302
+
+    def test_static_files_do_not_vary_on_the_cookie(self, password_client):
+        """Vary: Cookie would stop Vercel's CDN answering for static files"""
+        self.log_in(password_client)
+        response = password_client.get('/static/css/style.css?v=1')
+        assert 'Cookie' not in response.headers.get('Vary', '')
+        assert 'Set-Cookie' not in response.headers
+        response.close()
+
+    @pytest.mark.parametrize('vercel, secure', [('1', 'True'), ('', 'False')])
+    def test_cookie_is_https_only_on_vercel(self, vercel, secure):
+        env = dict(os.environ, VERCEL=vercel, SECRET_KEY='a-real-key')
+        result = subprocess.run(
+            [sys.executable, '-c', 'from config import Config; print(Config.SESSION_COOKIE_SECURE)'],
+            cwd=ROOT, env=env, capture_output=True, text=True, check=True,
+        )
+        assert result.stdout.strip() == secure
 
 
 class TestSecretKey:

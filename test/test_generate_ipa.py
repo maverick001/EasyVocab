@@ -9,6 +9,7 @@ import subprocess
 os.environ.setdefault('SKIP_DB', 'true')
 
 import pytest
+from conftest import log_in
 
 import app as module
 from utils.ipa import build_ipa_prompt, extract_ipa
@@ -71,7 +72,7 @@ def generate(monkeypatch):
         monkeypatch.setitem(module.app.config, 'GEMINI_API_KEY', key)
         client = module.app.test_client()
         with client.session_transaction() as sess:
-            sess['logged_in'] = True
+            log_in(sess)
         return client.post('/api/generate-ipa',
                            json={'word': 'schedule'} if payload is None else payload)
 
