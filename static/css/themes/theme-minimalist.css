@@ -270,6 +270,7 @@ body.dark-mode .app-title {
 }
 
 body.dark-mode .word-display {
+    color: var(--leaf);
     text-shadow: 0 3px 0 var(--ink);
 }
 
