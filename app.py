@@ -21,7 +21,7 @@ from mysql.connector import pooling
 import os
 import requests
 import platform
-from config import Config
+from config import Config, db_ssl_args
 from utils import parse_and_import_xml, XMLParserError
 from utils.word_images import CREATE_WORD_IMAGES_TABLE_SQL
 from utils.settings import (
@@ -346,6 +346,7 @@ def init_db_pool():
             database=app.config["DB_NAME"],
             charset="utf8mb4",
             collation="utf8mb4_unicode_ci",
+            **db_ssl_args(app.config["DB_SSL_CA"]),
         )
         pool.add_connection()
         db_pool, _db_pool_opened = pool, 1
@@ -390,6 +391,21 @@ def get_db_connection():
             # Loop: another request may take the new connection first
 
 
+def create_table_if_missing(cursor, table, sql):
+    """
+    Run a CREATE TABLE only when the table is not there. The app's database user
+    may not create tables, and MySQL then refuses even CREATE TABLE IF NOT
+    EXISTS for a table that already exists.
+    """
+    cursor.execute(
+        "SELECT 1 FROM information_schema.TABLES "
+        "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s",
+        (table,),
+    )
+    if not cursor.fetchall():
+        cursor.execute(sql)
+
+
 def ensure_word_history_table():
     """
     Ensure word_history table exists, create if it doesn't
@@ -401,7 +417,7 @@ def ensure_word_history_table():
         cursor = connection.cursor()
 
         # Create word_history table
-        cursor.execute("""
+        create_table_if_missing(cursor, "word_history", """
             CREATE TABLE IF NOT EXISTS word_history (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 word_id INT NOT NULL COMMENT 'Reference to words.id',
@@ -536,7 +552,7 @@ def ensure_word_images_table():
     try:
         connection = get_db_connection()
         cursor = connection.cursor()
-        cursor.execute(CREATE_WORD_IMAGES_TABLE_SQL)
+        create_table_if_missing(cursor, "word_images", CREATE_WORD_IMAGES_TABLE_SQL)
         connection.commit()
         cursor.close()
     except mysql.connector.Error as err:
@@ -552,7 +568,7 @@ def ensure_app_settings_table():
     try:
         connection = get_db_connection()
         cursor = connection.cursor()
-        cursor.execute(CREATE_APP_SETTINGS_TABLE_SQL)
+        create_table_if_missing(cursor, "app_settings", CREATE_APP_SETTINGS_TABLE_SQL)
         connection.commit()
         cursor.close()
     except mysql.connector.Error as err:
@@ -612,7 +628,7 @@ def set_setting(key, value, cursor=None):
         if own:
             conn = get_db_connection()
             cursor = conn.cursor()
-            cursor.execute(CREATE_APP_SETTINGS_TABLE_SQL)
+            create_table_if_missing(cursor, "app_settings", CREATE_APP_SETTINGS_TABLE_SQL)
         cursor.execute(
             """
             INSERT INTO app_settings (setting_key, setting_value)
@@ -1098,7 +1114,7 @@ def ensure_quiz_schedule_schema():
         if not cursor.fetchone():
             print("  + Adding last_quizzed column...")
             cursor.execute("ALTER TABLE words ADD COLUMN last_quizzed DATE DEFAULT NULL")
-        cursor.execute(CREATE_QUIZ_ANSWERS_TABLE_SQL)
+        create_table_if_missing(cursor, "quiz_answers", CREATE_QUIZ_ANSWERS_TABLE_SQL)
         conn.commit()
         cursor.close()
     except mysql.connector.Error as err:
@@ -2973,7 +2989,7 @@ def update_settings():
     try:
         conn = get_db_connection()
         cursor = conn.cursor(dictionary=True)
-        cursor.execute(CREATE_APP_SETTINGS_TABLE_SQL)
+        create_table_if_missing(cursor, "app_settings", CREATE_APP_SETTINGS_TABLE_SQL)
         for key, value in clean.items():
             set_setting(key, value, cursor=cursor)
         conn.commit()
@@ -4486,6 +4502,23 @@ def ensure_daily_score_column():
             conn.close()
 
 
+def ensure_schema():
+    """
+    Create any missing tables and columns. A database user that may not change
+    tables can run this too, but cannot add what is missing: see
+    scripts/update_schema.py.
+    """
+    ensure_word_history_table()
+    ensure_image_file_column()
+    ensure_image_file_2_column()
+    ensure_word_images_table()
+    ensure_app_settings_table()
+    ensure_ipa_column()
+    ensure_srs_columns()
+    ensure_quiz_schedule_schema()
+    ensure_daily_score_column()
+
+
 # ============================================
 # Main Execution
 # ============================================
@@ -4496,15 +4529,7 @@ if __name__ == "__main__":
 
     # Initialize database connection pool
     init_db_pool()
-    ensure_word_history_table()
-    ensure_image_file_column()
-    ensure_image_file_2_column()
-    ensure_word_images_table()
-    ensure_app_settings_table()
-    ensure_ipa_column()
-    ensure_srs_columns()
-    ensure_quiz_schedule_schema()
-    ensure_daily_score_column()
+    ensure_schema()
 
 
     print(f"[START] Easy Vocab application starting on {platform.system()}...")

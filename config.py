@@ -3,7 +3,9 @@ Configuration file for BKDict Flask Application
 Contains database connection settings and app configurations
 """
 
+import base64
 import os
+import tempfile
 from dotenv import load_dotenv
 
 # Load environment variables from .env file if it exists
@@ -45,6 +47,33 @@ def resolve_secret_key(environ):
     return key or DEV_SECRET_KEY
 
 
+def db_ssl_args(ca):
+    """
+    Connection arguments that make MySQL prove it is the real server.
+
+    Args:
+        ca: the server's CA certificate as a file path, or the file
+            base64-encoded (for Vercel). Empty leaves the check off.
+
+    Returns:
+        Keyword arguments for mysql.connector
+
+    Raises:
+        ValueError: when ca is neither a certificate file nor an encoded one.
+            The app must not silently connect without the check it was given.
+    """
+    if not ca:
+        return {}
+    if not os.path.isfile(ca):
+        pem = base64.b64decode(''.join(ca.split()), validate=True)
+        if b'BEGIN CERTIFICATE' not in pem:
+            raise ValueError('DB_SSL_CA is not a certificate file or an encoded certificate')
+        with tempfile.NamedTemporaryFile(suffix='.pem', delete=False) as f:
+            f.write(pem)
+        ca = f.name
+    return {'ssl_ca': ca, 'ssl_verify_cert': True, 'ssl_verify_identity': True}
+
+
 class Config:
     """
     Main configuration class for Flask application
@@ -71,6 +100,8 @@ class Config:
     DB_USER = os.environ.get('DB_USER')
     DB_PASSWORD = os.environ.get('DB_PASSWORD')
     DB_NAME = os.environ.get('DB_NAME')
+    # The database server's CA certificate; see db_ssl_args. Not a secret.
+    DB_SSL_CA = os.environ.get('DB_SSL_CA', '')
 
     # Gemini API Configuration (OpenAI-compatible)
     GEMINI_API_KEY = os.environ.get('GOOGLE_API_KEY')

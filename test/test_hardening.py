@@ -9,6 +9,7 @@ Tests for the hardening changes (no database required):
 - the backup script covers every table, including the stored images
 """
 
+import base64
 import importlib
 import importlib.util
 import datetime
@@ -433,3 +434,55 @@ class TestBackupScript:
 
         with pytest.raises(backup.mysql.connector.Error):
             backup.backup_rows(DeniedCursor(), 'words')
+
+
+class TestDatabaseLogin:
+    """The connection can be certificate-checked, and the app needs no CREATE right"""
+
+    PEM = b'-----BEGIN CERTIFICATE-----\nabc\n-----END CERTIFICATE-----\n'
+
+    def test_no_certificate_leaves_the_connection_as_it_was(self):
+        from config import db_ssl_args
+        assert db_ssl_args('') == {}
+
+    def test_certificate_file_is_checked_against(self, tmp_path):
+        from config import db_ssl_args
+        path = tmp_path / 'ca.pem'
+        path.write_bytes(self.PEM)
+        assert db_ssl_args(str(path)) == {
+            'ssl_ca': str(path), 'ssl_verify_cert': True, 'ssl_verify_identity': True,
+        }
+
+    def test_encoded_certificate_is_written_to_a_file(self):
+        from config import db_ssl_args
+        args = db_ssl_args(base64.encodebytes(self.PEM).decode())
+        with open(args['ssl_ca'], 'rb') as f:
+            assert f.read() == self.PEM
+        os.remove(args['ssl_ca'])
+
+    @pytest.mark.parametrize('bad', ['C:/no/such/ca.pem', base64.b64encode(b'hello').decode()])
+    def test_unusable_certificate_is_refused_not_ignored(self, bad):
+        from config import db_ssl_args
+        with pytest.raises(ValueError):
+            db_ssl_args(bad)
+
+    @pytest.mark.parametrize('rows, statements', [([(1,)], 1), ([{'1': 1}], 1), ([], 2)])
+    def test_table_is_only_created_when_missing(self, rows, statements):
+        import app as app_module
+        executed = []
+
+        class Cursor:
+            def execute(self, sql, params=None):
+                executed.append(sql)
+
+            def fetchall(self):
+                return rows
+
+        app_module.create_table_if_missing(Cursor(), 'words', 'CREATE TABLE IF NOT EXISTS words')
+        assert len(executed) == statements
+
+    def test_no_table_is_created_without_checking_first(self):
+        """The live app's user is refused CREATE, even for a table that exists"""
+        source = read_source('app.py')
+        assert not re.findall(r'execute\(\s*CREATE_\w+', source)
+        assert not re.findall(r'execute\(\s*"""\s*CREATE TABLE', source)
