@@ -47,6 +47,32 @@ def resolve_secret_key(environ):
     return key or DEV_SECRET_KEY
 
 
+def resolve_site_password(environ):
+    """
+    Read the login password.
+
+    An empty password switches the login off. That is allowed on your own
+    computer, but not on Vercel, where the address is public: the app refuses
+    to start rather than show every word to anyone.
+
+    Args:
+        environ: mapping of environment variables (os.environ)
+
+    Returns:
+        SITE_PASSWORD as set, or None
+
+    Raises:
+        RuntimeError: on Vercel when SITE_PASSWORD is missing or empty
+    """
+    password = environ.get('SITE_PASSWORD')
+    if environ.get('VERCEL') and not password:
+        raise RuntimeError(
+            'SITE_PASSWORD is missing or empty. Set it in the Vercel project '
+            'environment variables, then redeploy.'
+        )
+    return password
+
+
 def db_ssl_args(ca):
     """
     Connection arguments that make MySQL prove it is the real server.
@@ -84,8 +110,8 @@ class Config:
     SECRET_KEY = resolve_secret_key(os.environ)
     DEBUG = os.environ.get('DEBUG', 'True').lower() == 'true'
     
-    # Site Password Protection (set in environment to enable)
-    SITE_PASSWORD = os.environ.get('SITE_PASSWORD')
+    # Site Password Protection (set in environment to enable; required on Vercel)
+    SITE_PASSWORD = resolve_site_password(os.environ)
 
     # The browser leaves the login cookie off requests that other sites start
     # (Lax), and on Vercel sends it over https only. Local runs use http, where

@@ -3772,12 +3772,13 @@ async function handleDeleteSuccess(message) {
 // ============================================
 
 /**
- * Escape HTML to prevent XSS attacks
+ * Escape HTML to prevent XSS attacks. Quotes too, so the result is also safe
+ * inside an attribute such as value="...".
  */
 function escapeHTML(text) {
     const div = document.createElement('div');
     div.textContent = text;
-    return div.innerHTML;
+    return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 // ============================================
