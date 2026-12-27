@@ -1047,7 +1047,7 @@ a.btn:active {
 }
 
 .word-display {
-    font-size: 3.3rem;
+    font-size: 3.15rem;
     font-weight: 700;
     color: var(--primary-dark);
     margin: 0;
@@ -2674,7 +2674,7 @@ body.dark-mode .word-image-large {
     }
 
     .word-display {
-        font-size: 2.2rem;
+        font-size: 2.1rem;
         line-height: 1.2;
         width: 100%;
         text-align: center;
