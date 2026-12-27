@@ -11,6 +11,7 @@ Test Coverage:
 """
 
 import pytest
+from conftest import log_in
 import os
 import sys
 from datetime import date
@@ -108,7 +109,7 @@ class TestApiRequiresLogin:
 
     def test_logged_in_api_call_goes_through(self, client):
         with client.session_transaction() as sess:
-            sess['logged_in'] = True
+            log_in(sess)
         response = client.post(self.PROBE, json={})
         assert response.status_code == 400
 
@@ -1237,7 +1238,7 @@ class TestExactSearchQuery:
         app.config['TESTING'] = True
         client = app.test_client()
         with client.session_transaction() as sess:
-            sess['logged_in'] = True
+            log_in(sess)
         # SKIP_DB means no pool, so a 400 proves it stopped before the query
         response = client.get('/api/words/search?q=%22%22')
         assert response.status_code == 400
@@ -1329,7 +1330,7 @@ class TestMonitoring:
         app_module.app.config['TESTING'] = True
         client = app_module.app.test_client()
         with client.session_transaction() as sess:
-            sess['logged_in'] = True
+            log_in(sess)
         response = client.post(route, json={'word': 'apple'})
         assert response.status_code == 200
         assert response.get_json()[field] == 'fake apple reply'
@@ -1368,7 +1369,7 @@ class TestGeminiClientReuse:
         app_module.app.config['TESTING'] = True
         client = app_module.app.test_client()
         with client.session_transaction() as sess:
-            sess['logged_in'] = True
+            log_in(sess)
         for route in ('/api/generate-sample', '/api/generate-translation', '/api/generate-sample'):
             assert client.post(route, json={'word': 'apple'}).status_code == 200
         assert made == [{'api_key': 'test-key', 'base_url': app_module.GEMINI_BASE_URL}]
@@ -1480,7 +1481,7 @@ class TestGeminiReasoningEffort:
         monkeypatch.setattr(app_module, 'gemini_client', lambda: fake)
         client = app_module.app.test_client()
         with client.session_transaction() as sess:
-            sess['logged_in'] = True
+            log_in(sess)
         response = client.post('/api/generate-sample', json={'word': 'apple', 'model': model})
         assert response.status_code == 200
         assert calls[0].get('reasoning_effort') == effort
@@ -1551,7 +1552,7 @@ class TestPersistentCategories:
         app.config['TESTING'] = True
         client = app.test_client()
         with client.session_transaction() as sess:
-            sess['logged_in'] = True
+            log_in(sess)
         # Refused before any database access, so SKIP_DB is fine
         response = client.delete(f'/api/categories/{UNGROUPED_CATEGORY}')
         assert response.status_code == 400
@@ -1562,7 +1563,7 @@ class TestPersistentCategories:
         app.config['TESTING'] = True
         client = app.test_client()
         with client.session_transaction() as sess:
-            sess['logged_in'] = True
+            log_in(sess)
         response = client.delete('/api/categories/%20')
         assert response.status_code == 400
 
@@ -2007,6 +2008,6 @@ class TestDropRepeatedTranslation:
         monkeypatch.setitem(app_module.app.config, 'GEMINI_API_KEY', 'test-key')
         client = app_module.app.test_client()
         with client.session_transaction() as sess:
-            sess['logged_in'] = True
+            log_in(sess)
         response = client.post('/api/generate-translation', json={'word': 'waterfall'})
         assert response.get_json() == {'success': True, 'translation': '瀑布'}

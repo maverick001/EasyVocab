@@ -9,6 +9,7 @@ import sys
 from datetime import date, datetime, timedelta
 
 import pytest
+from conftest import log_in
 
 os.environ['SKIP_DB'] = 'true'
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -375,7 +376,7 @@ class TestSettingsPage:
         monkeypatch.setitem(app_module.app.config, 'SITE_PASSWORD', 'secret')
         client = app_module.app.test_client()
         with client.session_transaction() as sess:
-            sess['logged_in'] = True
+            log_in(sess)
         assert client.get('/settings').status_code == 200
 
     def test_settings_api_is_login_guarded(self, app_module, monkeypatch):

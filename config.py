@@ -58,6 +58,12 @@ class Config:
     # Site Password Protection (set in environment to enable)
     SITE_PASSWORD = os.environ.get('SITE_PASSWORD')
 
+    # The browser leaves the login cookie off requests that other sites start
+    # (Lax), and on Vercel sends it over https only. Local runs use http, where
+    # a Secure cookie would be dropped and login would not work.
+    SESSION_COOKIE_SAMESITE = 'Lax'
+    SESSION_COOKIE_SECURE = bool(os.environ.get('VERCEL'))
+
     # MySQL Database Configuration
     # Default to None to ensure we fail visible if .env is not loaded
     DB_HOST = os.environ.get('DB_HOST')

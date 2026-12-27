@@ -8,9 +8,9 @@ on:
   pull_request:
     branches: [development]
 
+# Read-only by default; only the job that pushes to main may write
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   # Job 1: Run tests on Windows and Ubuntu
@@ -47,6 +47,8 @@ jobs:
     # Never promote to main from a PR run, only after a push to development
     if: github.event_name == 'push'
     runs-on: windows-latest
+    permissions:
+      contents: write
     
     steps:
       - name: Checkout code
