@@ -29,10 +29,12 @@
 - **Missed Quiz Words Come Back First**: in AI_CS, words you missed last time are now asked before the other due words, so the limit of 25 a day can't push them to a later day.
 - **Quiz Mode No Longer Gets Stuck**: in AI_CS, when Gemini can't write answer options for a word, Retry now moves on to the next word and tries that one again at the end. Before, it kept asking for the same word.
 - **Add Image Buttons On Phones**: in the Add Image popup, Generate, Save Image and Cancel now fit on one row with their full text showing; before, Save Image and Cancel were cut off. On phones the buttons are a little smaller and Generate / Regenerate have no icon, and the popup now sits in the middle of the screen. Desktop is unchanged.
+- **Move No Longer Skips A Word**: after you Move a word out of the category you are browsing, the word that follows it is shown. Before, that word was passed over and the one after it appeared. The same fix applies in All with the oldest-first sort.
 ### Added
 - **"I Was Wrong" On Flashcards**: after you click Remember and see the meaning, an I was wrong button lets you change the answer to Not Remember, in every category.
 - **Come Back To Your Quiz**: leaving the quiz to edit a word, open Settings or do anything else no longer ends the session. Quiz Me brings back the same word as you left it, answered or not, with your edit applied, and keeps your session count and the missed words still to come. This works in the same browser tab until the end of the day.
 - **Quiz Remembers Your Choices**: the quiz opens with the category, Quiz Mode setting and word filter you last used on that device, even after closing the browser.
+- **Confirmation After Move**: a short notice such as *Moved "consanguinity" to 日常词汇* now appears after a move, on desktop and phones. If you see no notice, the word was not moved.
 
 
 ## [5.3] - 2026-12-13

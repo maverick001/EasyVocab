@@ -3495,6 +3495,9 @@ async function changeWordCategory() {
         return;
     }
 
+    // Read before the request: the card can change while it runs
+    const { word } = AppState.currentWord;
+
     try {
         const response = await fetch(`/api/words/${AppState.currentWord.id}/category`, {
             method: 'PUT',
@@ -3511,12 +3514,11 @@ async function changeWordCategory() {
         if (data.success) {
             console.log(`✅ ${data.message}`);
 
+            // Confirm every move, so that no notice means the word did not move.
             // A move onto a category the word was already in collapses two
-            // entries into one. That is a deletion the user did not explicitly
-            // ask for, so say so rather than letting a card quietly disappear.
-            if (data.merged) {
-                showToast(data.message);
-            }
+            // entries into one, a deletion the user did not explicitly ask
+            // for, so there the server's message says what happened.
+            showToast(data.merged ? data.message : `Moved "${word}" to ${newCategory}`);
 
             // Increment daily progress counter (max once per word per day)
             incrementDailyCounter(AppState.currentWord.id);
@@ -3532,8 +3534,13 @@ async function changeWordCategory() {
                 Elements.categorySelect.value = savedCategory;
             }
 
-            // Navigate to next word in current category
-            navigateWord(1);
+            // Show the next word. A word leaving the category being browsed, or
+            // going to the end of an oldest-first list, lets the next one slide
+            // into its place; otherwise it jumps ahead and the next one stays
+            // one further on.
+            const movedAhead = AppState.currentCategory === 'All'
+                && AppState.currentSortBy !== 'updated_at_asc';
+            navigateWord(movedAhead ? 1 : 0);
 
         } else {
             showError(data.error || 'Failed to change category');
