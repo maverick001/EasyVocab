@@ -5,7 +5,7 @@
 
 ### Changed
 
-- **Langfuse on the Live Site**: the live app now records its Gemini calls (prompt, reply, time and token counts) in Langfuse when the Langfuse keys are set on Vercel. The upload happens after each reply, so Generate and the quiz don't wait for it.
+- **Langfuse on the Live Site**: the live app now records its Gemini calls (prompt, reply, time and token counts) in Langfuse when the Langfuse keys are set on Vercel. The upload happens after each reply, so Generate and the quiz don't wait for it. Sentry's upload now happens after the reply too.
 - **Larger Vocabulary Word On Phones**: on screens 768px wide or less the word on the vocabulary page is 20% larger, in every theme. Desktop and the quiz page are unchanged.
 - **Faster Example Sentences**: with Gemini-3.5-Flash-Lite (the default), Generate now writes an example sentence in about half the time in local tests, because the model no longer spends time thinking first. Hydrogen sentences and translations are unchanged.
 - **Stricter Exact Search For Words**: a search in quotes such as `'nuts'` no longer matches longer words such as *beer nuts*, *mixed nuts* and *nuts-and-bolts*. Capitals no longer matter, a comma-separated alternative counts, and notes in brackets are ignored. Searching translations works as before.
