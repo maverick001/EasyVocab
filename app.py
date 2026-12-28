@@ -127,19 +127,15 @@ limiter = Limiter(
 app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
 
 
-@app.teardown_request
-def flush_monitoring(exc):
-    """Send queued Sentry events before Vercel freezes the function (Vercel only)"""
-    flush_sentry()
-
-
 @app.after_request
-def flush_traces_after_reply(response):
+def flush_monitoring_after_reply(response):
     """
-    Send Langfuse traces once the reply has been written, so nobody waits for the
-    upload. Vercel's runtime closes the response before it ends the request, so
-    the function is not frozen while the upload runs.
+    Send queued Sentry events and Langfuse traces once the reply has been written,
+    so nobody waits for the uploads. Vercel's runtime closes the response before
+    it ends the request, so the function is not frozen while they run. Sentry has
+    also queued this request's own timing by then.
     """
+    response.call_on_close(flush_sentry)
     response.call_on_close(flush_langfuse)
     return response
 

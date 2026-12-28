@@ -152,8 +152,9 @@ class Config:
         os.environ.get('SENTRY_ENVIRONMENT') or os.environ.get('VERCEL_ENV') or 'local'
     )
     SENTRY_DSN = os.environ.get('SENTRY_DSN')
-    # Share of requests timed by Sentry. Each traced request is sent to Sentry
-    # before the response returns on Vercel, so 1.0 slows every request.
+    # Share of requests timed by Sentry. On Vercel each traced request is uploaded
+    # after its reply, so a higher share keeps the function awake longer and
+    # uses more of the Sentry quota.
     SENTRY_TRACES_SAMPLE_RATE = os.environ.get('SENTRY_TRACES_SAMPLE_RATE', '0.5')
     LANGFUSE_PUBLIC_KEY = os.environ.get('LANGFUSE_PUBLIC_KEY')
     LANGFUSE_SECRET_KEY = os.environ.get('LANGFUSE_SECRET_KEY')

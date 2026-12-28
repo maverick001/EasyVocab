@@ -1295,18 +1295,19 @@ class TestMonitoring:
         monitoring.flush_sentry()
         monitoring.flush_langfuse()
 
-    def test_langfuse_upload_waits_for_the_reply(self, monkeypatch):
-        """Traces are sent when the response is closed, not before its body is out"""
+    def test_monitoring_uploads_wait_for_the_reply(self, monkeypatch):
+        """Sentry and Langfuse send when the response is closed, not before its body is out"""
         from werkzeug.test import EnvironBuilder
         import app as app_module
         flushed = []
-        monkeypatch.setattr(app_module, 'flush_langfuse', lambda: flushed.append(True))
+        monkeypatch.setattr(app_module, 'flush_sentry', lambda: flushed.append('sentry'))
+        monkeypatch.setattr(app_module, 'flush_langfuse', lambda: flushed.append('langfuse'))
         environ = EnvironBuilder(path='/no-such-page').get_environ()
         body = app_module.app.wsgi_app(environ, lambda status, headers, exc_info=None: None)
         assert b''.join(body)
         assert flushed == []
         body.close()
-        assert flushed == [True]
+        assert flushed == ['sentry', 'langfuse']
 
     def test_fake_keys_stay_silent_under_skip_db(self):
         """Real-looking keys in the environment do nothing while SKIP_DB=true"""
