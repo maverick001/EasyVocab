@@ -18,7 +18,7 @@ try:
 except ImportError:  # package not installed: monitoring just stays off
     sentry_sdk = None
 
-# Longest a request may wait for traces to be sent before Vercel freezes it
+# Longest to keep a function awake for one upload before giving up on it
 FLUSH_TIMEOUT_SECONDS = 2
 
 _sentry_active = False
@@ -149,7 +149,8 @@ def _run_with_timeout(func):
 def flush_sentry():
     """
     Send queued Sentry events before Vercel freezes the function. Only runs on
-    Vercel; locally the SDK sends in the background. Never raises.
+    Vercel; locally the SDK sends in the background. Never raises. Call it after
+    the reply has been written (see flush_monitoring_after_reply in app.py).
     """
     if not (_sentry_active and os.environ.get("VERCEL")):
         return
@@ -162,7 +163,8 @@ def flush_sentry():
 def flush_langfuse():
     """
     Send queued Langfuse traces before Vercel freezes the function, waiting at
-    most FLUSH_TIMEOUT_SECONDS. Only runs on Vercel. Never raises.
+    most FLUSH_TIMEOUT_SECONDS. Only runs on Vercel. Never raises. Call it after
+    the reply has been written (see flush_monitoring_after_reply in app.py).
     """
     if not (_langfuse_active and os.environ.get("VERCEL")):
         return

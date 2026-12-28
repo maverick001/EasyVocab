@@ -127,10 +127,17 @@ limiter = Limiter(
 app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
 
 
-@app.teardown_request
-def flush_monitoring(exc):
-    """Send queued Sentry events before Vercel freezes the function (Vercel only)"""
-    flush_sentry()
+@app.after_request
+def flush_monitoring_after_reply(response):
+    """
+    Send queued Sentry events and Langfuse traces once the reply has been written,
+    so nobody waits for the uploads. Vercel's runtime closes the response before
+    it ends the request, so the function is not frozen while they run. Sentry has
+    also queued this request's own timing by then.
+    """
+    response.call_on_close(flush_sentry)
+    response.call_on_close(flush_langfuse)
+    return response
 
 
 def report_api_error(exc):
@@ -3254,8 +3261,6 @@ def generate_sample_sentence():
     except Exception as e:
         report_api_error(e)
         return jsonify({"success": False, "error": str(e)}), 500
-    finally:
-        flush_langfuse()
 
 
 @app.route("/api/generate-ipa", methods=["POST"])
@@ -3313,8 +3318,6 @@ def generate_ipa():
     except Exception as e:
         report_api_error(e)
         return jsonify({"success": False, "error": str(e)}), 500
-    finally:
-        flush_langfuse()
 
 
 @app.route("/api/generate-image", methods=["POST"])
@@ -3459,8 +3462,6 @@ def generate_translation():
     except Exception as e:
         report_api_error(e)
         return jsonify({"success": False, "error": str(e)}), 500
-    finally:
-        flush_langfuse()
 
 
 # A quiz question waits at most this long for each try at Gemini's wrong options.
@@ -3517,8 +3518,6 @@ def generate_quiz_distractors(word, wrong_count):
             last_error = ValueError("Gemini's quiz options were unreadable or all rejected")
         except Exception as e:
             last_error = e
-        finally:
-            flush_langfuse()
 
     report_api_error(last_error)
     raise QuizOptionsError("Couldn't generate the answer options. Please try again.") from last_error
