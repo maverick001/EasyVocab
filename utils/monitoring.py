@@ -162,7 +162,8 @@ def flush_sentry():
 def flush_langfuse():
     """
     Send queued Langfuse traces before Vercel freezes the function, waiting at
-    most FLUSH_TIMEOUT_SECONDS. Only runs on Vercel. Never raises.
+    most FLUSH_TIMEOUT_SECONDS. Only runs on Vercel. Never raises. Call it after
+    the reply has been written (see flush_traces_after_reply in app.py).
     """
     if not (_langfuse_active and os.environ.get("VERCEL")):
         return

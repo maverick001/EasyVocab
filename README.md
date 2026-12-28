@@ -124,7 +124,7 @@ Open **http://localhost:5001** and log in. The server is reachable from other de
 
 ## 🛠️ Optional Monitoring
 
-[Sentry](https://sentry.io) (errors) and [Langfuse](https://langfuse.com) (Gemini call traces) stay off until you set `SENTRY_DSN` or the `LANGFUSE_*` keys in `.env`; neither runs when `SKIP_DB=true`. Sentry comes with `requirements.txt`. Langfuse does not (it is only used for local runs), so install it yourself with `pip install langfuse` where you start the app. Traces go to Langfuse's cloud, not to your disk, and a Vercel deployment sends none.
+[Sentry](https://sentry.io) (errors) and [Langfuse](https://langfuse.com) (Gemini call traces) stay off until you set `SENTRY_DSN` or the `LANGFUSE_*` keys in `.env`; neither runs when `SKIP_DB=true`. Both come with `requirements.txt`. Traces go to Langfuse's cloud, not to your disk, and include the prompt sent to Gemini and its reply. A Vercel deployment sends them once the `LANGFUSE_*` keys are set there, after each reply has gone out, so nobody waits for the upload.
 
 ## 📊 Database
 
