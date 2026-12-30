@@ -747,8 +747,7 @@ body.vocab-page .search-results-header {
 }
 
 body.vocab-page .search-results-header h3,
-body.vocab-page .modal-header h2,
-body.vocab-page .welcome-message h2 {
+body.vocab-page .modal-header h2 {
     font-family: var(--font-display);
     font-weight: 700;
     letter-spacing: 0.12em;
@@ -889,10 +888,6 @@ body.vocab-page .word-image-large {
 /* ============================================
    Welcome screen, spinner, toast, environment chip
    ============================================ */
-body.vocab-page .welcome-message h2 {
-    font-size: 1.8rem;
-}
-
 body.vocab-page .welcome-message p {
     font-family: var(--font-mono);
     letter-spacing: 0.2em;
@@ -980,10 +975,6 @@ body.vocab-page .env-badge svg {
     body.settings-page .app-title {
         font-size: 1.35rem;
         letter-spacing: 0.1em;
-    }
-
-    body.vocab-page .welcome-message h2 {
-        font-size: 1.3rem;
     }
 
     body.vocab-page .welcome-message p {

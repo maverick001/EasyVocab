@@ -125,8 +125,7 @@ body.dark-mode {
 :root body .section-title,
 :root body .control-label,
 :root body .action-label,
-:root body .modal-header h2,
-:root body .welcome-message h2 {
+:root body .modal-header h2 {
     font-weight: 800;
 }
 
@@ -376,10 +375,10 @@ body.dark-mode {
 :root body.vocab-page .app-header::before {
     content: '';
     position: absolute;
-    left: 28px;
+    left: 6px;
     bottom: 8px;
-    width: 74px;
-    height: 86px;
+    width: 76px;
+    height: 76px;
     background: url('../../images/dlguo/duo-owl.png') center bottom / contain no-repeat;
     pointer-events: none;
     transform-origin: 50% 100%;
@@ -401,7 +400,7 @@ body.dark-mode {
 /* Duo replaces the book emoji on the welcome card; the click handler stays on it */
 :root body.vocab-page .welcome-icon {
     font-size: 0;
-    width: 128px;
+    width: 148px;
     height: 148px;
     margin-left: auto;
     margin-right: auto;
