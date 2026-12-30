@@ -1410,13 +1410,6 @@ a.btn:active {
     }
 }
 
-.welcome-message h2 {
-    font-size: 2.2rem;
-    color: var(--primary-dark);
-    margin-bottom: var(--spacing-sm);
-    font-weight: 700;
-}
-
 .welcome-message p {
     font-size: 1.15rem;
     color: var(--text-secondary);
@@ -1424,13 +1417,12 @@ a.btn:active {
     line-height: 1.7;
 }
 
-/* "Your Vocabulary Learning Companion": the h2's font and colour. Themes that
-   give the h2 another font (Ghibli-style) or colour (Coral Neo) repeat it for
-   the tagline; Cyberpunk keeps its own monospace font. */
+/* "Your Vocabulary Learning Companion": the line under the welcome icon.
+   Cyberpunk keeps its own monospace font. */
 .welcome-message .welcome-tagline {
     font-size: 1rem;
     color: var(--primary-dark);
-    margin-top: calc(-0.5rem - 10px);
+    margin-top: 0;
     margin-bottom: 1.5rem;
 }
 

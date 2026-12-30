@@ -5,6 +5,7 @@
 
 ### Changed
 
+- **New Owl In The Duolingo Theme**: the vocabulary page shows a new waving owl in the top-left of the header and on the welcome card.
 - **Langfuse on the Live Site**: the live app now records its Gemini calls (prompt, reply, time and token counts) in Langfuse when the Langfuse keys are set on Vercel. The upload happens after each reply, so Generate and the quiz don't wait for it. Sentry's upload now happens after the reply too.
 - **Larger Vocabulary Word On Phones**: on screens 768px wide or less the word on the vocabulary page is 20% larger, in every theme. Desktop and the quiz page are unchanged.
 - **Faster Example Sentences**: with Gemini-3.5-Flash-Lite (the default), Generate now writes an example sentence in about half the time in local tests, because the model no longer spends time thinking first. Hydrogen sentences and translations are unchanged.
@@ -40,6 +41,9 @@
 - **Quiz Remembers Your Choices**: the quiz opens with the category, Quiz Mode setting and word filter you last used on that device, even after closing the browser.
 - **Confirmation After Move**: a short notice such as *Moved "consanguinity" to 日常词汇* now appears after a move, on desktop and phones. If you see no notice, the word was not moved.
 
+### Removed
+
+- **Welcome Page Heading**: "Welcome to Easy Vocab" no longer appears on the welcome card, in any theme. The "Your Vocabulary Learning Companion" line stays.
 
 ## [5.3] - 2026-12-13
 *One-click IPA, generated word images and more varied sample sentences*
